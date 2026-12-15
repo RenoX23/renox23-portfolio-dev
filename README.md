@@ -7,3 +7,11 @@ Run `npm ci` and `npm run dev` for local development. Run `npm test` and `npm ru
 Edit the public project inventory in src/content.json. Private intake stays under context/. Vercel builds the production site from the Vite configuration and serves dist/.
 
 Design references: [Bruno Simon](https://bruno-simon.com/) for an interactive introduction and [Dennis Snellenberg](https://www.dennissnellenberg.com/work) for an immediately navigable work index. The sculpture, casebook and edition treatments were designed for this portfolio.
+
+[Open the public portfolio](https://renox23-portfolio-dev.vercel.app/)
+
+![Afterglow opening on desktop](docs/afterglow.jpg)
+
+[View the Living Studio opening](docs/living-studio.jpg)
+
+The current production build was published with the Vercel CLI. To release another build from this linked workspace, run `npx vercel --prod`. Automatic GitHub deployment requires granting the Vercel GitHub integration access to this repository.
