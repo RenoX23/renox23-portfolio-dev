@@ -1,7 +1,9 @@
-﻿# Renold Stephen R — Portfolio
+﻿# Renold Stephen R — AI engineering portfolio
 
-Open index.html directly, or run `python -m http.server 8000 --bind 127.0.0.1` and visit http://localhost:8000/index.html. The static site has no package installation or compilation step.
+Living Studio and Afterglow present the same project stories with distinct palettes and animated artwork. Browse the three featured systems, open their technical notes, explore research and dataset projects, or contact Renold directly.
 
-Living Studio and Afterglow share the same project stories. The first milestone includes the entrance, InvoiceMatch and contact. Project imagery is sourced from the InvoiceMatch repository. The benchmark figures are reported results from its v0.1.0 documentation.
+Open index.html directly or serve the repository locally with `python -m http.server 8000 --bind 127.0.0.1`. Visit http://localhost:8000/index.html.
 
-For deployment publish only index.html, style.css, site.js and assets/. Local context contains private source material.
+Run `python tests/check_site.py` and `node --check site.js` before publishing. GitHub Actions stages the public HTML, CSS, JavaScript and assets for GitHub Pages. Local intake stays under the ignored context directory.
+
+Project screenshots come from the respective repositories. The InvoiceMatch walkthrough uses two recorded interface states. Benchmark figures describe each project's documented evaluation.
