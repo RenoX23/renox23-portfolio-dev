@@ -1,3 +1,3 @@
 ﻿# Portfolio conventions
 
-Static HTML, CSS and JavaScript. Run and deployment instructions live in README.md. No dependency setup, build or configured linter. Check JavaScript with node --check site.js. Test both themes, keyboard controls, narrow screens and reduced motion in a browser. Keep curated public media in assets/ and intake in the ignored context/ directory. Verify project claims against their sources.
+Use Node 22.12+ and npm ci. Run npm run dev, npm test and npm run build. Run browser checks as described in README.md. No separate lint command is configured. The React application, motion and styles live in src/. Curated public media belong in assets/. Keep private intake in context/. Verify project claims before publishing.

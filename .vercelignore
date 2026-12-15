@@ -1,0 +1,12 @@
+*
+!dist
+!dist/**
+!package.json
+!package-lock.json
+!vite.config.js
+!src
+!src/**
+!index.html
+!assets
+!assets/**
+!vercel.json

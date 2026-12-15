@@ -1,9 +1,9 @@
-﻿# Renold Stephen R — AI engineering portfolio
+﻿# Renold Stephen R — portfolio
 
-Living Studio and Afterglow present the same project stories with distinct palettes and animated artwork. Browse the three featured systems, open their technical notes, explore research and dataset projects, or contact Renold directly.
+React and Vite power the portfolio. Framer Motion handles the entrance, project changes, reading progress and chapter reveals. The kinetic sculpture is drawn locally and responds to pointer movement. Font files and project media ship with the site.
 
-Open index.html directly or serve the repository locally with `python -m http.server 8000 --bind 127.0.0.1`. Visit http://localhost:8000/index.html.
+Run `npm ci` and `npm run dev` for local development. Run `npm test` and `npm run build` for release checks. To run the browser checks, start `npm run preview -- --port 4183` and run `node tests/browser.mjs` with Microsoft Edge installed.
 
-Run `python tests/check_site.py` and `node --check site.js` before publishing. GitHub Actions stages the public HTML, CSS, JavaScript and assets for GitHub Pages. Local intake stays under the ignored context directory.
+Edit the public project inventory in src/content.json. Private intake stays under context/. Vercel builds the production site from the Vite configuration and serves dist/.
 
-Project screenshots come from the respective repositories. The InvoiceMatch walkthrough uses two recorded interface states. Benchmark figures describe each project's documented evaluation.
+Design references: [Bruno Simon](https://bruno-simon.com/) for an interactive introduction and [Dennis Snellenberg](https://www.dennissnellenberg.com/work) for an immediately navigable work index. The sculpture, casebook and edition treatments were designed for this portfolio.
