@@ -702,3 +702,8 @@ footer {
     font-size: clamp(68px, 16.5vw, 110px);
   }
 }
+
+.arrival-signature { display:grid; justify-items:center; gap: .24em; }
+.arrival-signature small { font:500 11px/1.5 var(--sans); text-transform:uppercase; letter-spacing:.22em; color:var(--muted); }
+.arrival-rule { width:1em; height:1px; background:var(--metal); margin-bottom:.12em; }
+.entrance { background:radial-gradient(ellipse at 50% 52%,var(--art) -70%,var(--bg) 65%); }

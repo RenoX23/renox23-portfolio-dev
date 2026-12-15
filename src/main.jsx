@@ -368,7 +368,7 @@ function App() {
     [menu, setMenu] = useState(false),
     [intro, setIntro] = useState(
       () =>
-        !get("arrival-v2") &&
+        (!get("arrival-review-v3") || new URLSearchParams(location.search).get("intro") === "1") &&
         !location.hash &&
         !matchMedia("(prefers-reduced-motion: reduce)").matches,
     );
@@ -379,11 +379,19 @@ function App() {
   }, [studio]);
   useEffect(() => {
     if (!intro) return;
-    const t = setTimeout(() => {
+    const finish = () => {
       setIntro(false);
-      save("arrival-v2", "1");
-    }, 1250);
-    return () => clearTimeout(t);
+      save("arrival-review-v3", "1");
+    };
+    const timer = setTimeout(finish, 1600);
+    const skip = () => finish();
+    window.addEventListener("keydown", skip);
+    window.addEventListener("pointerdown", skip);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("keydown", skip);
+      window.removeEventListener("pointerdown", skip);
+    };
   }, [intro]);
   useEffect(() => {
     const move = (e) => {
@@ -444,16 +452,14 @@ function App() {
           <motion.div
             className="entrance"
             aria-hidden
-            exit={{ y: "-100%" }}
-            transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
+            exit={{ opacity: 0, scale: 1.025 }}
+            transition={{ duration: 0.85, ease: [0.45, 0, 0.25, 1] }}
           >
-            <AudioWaveform />
-            <motion.span
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              Renold Stephen <i>R.</i>
-            </motion.span>
+            <div className="arrival-signature">
+              <motion.div className="arrival-rule" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.05, ease: "easeOut" }}/>
+              <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .85, ease: [0.22,1,.36,1] }}>Renold Stephen <i>R.</i></motion.span>
+              <motion.small initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .45, duration: .6 }}>Applied AI engineering</motion.small>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -497,13 +503,13 @@ function App() {
                 Applied AI engineer
               </div>
               <motion.h1
-                initial={{ opacity: 0.2, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: intro ? 0.95 : 0 }}
+                initial={false}
+                animate={{ opacity: intro ? 0 : 1, y: intro ? 12 : 0 }}
+                transition={{ duration: 0.85, ease: [0.22,1,.36,1] }}
               >
-                From pipeline
+                I build AI you
                 <br />
-                to <i>agent.</i>
+                can <i>question.</i>
               </motion.h1>
               <p>
                 I’m Renold. I build the data infrastructure and AI systems
