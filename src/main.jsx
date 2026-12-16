@@ -7,6 +7,8 @@ import {
   motion,
   useReducedMotion,
   useScroll,
+  useSpring,
+  useMotionValue,
 } from "framer-motion";
 import {
   ArrowDown,
@@ -14,6 +16,9 @@ import {
   ArrowUpRight,
   AudioWaveform,
   BookOpen,
+  Check,
+  Copy,
+  RotateCcw,
   ChevronDown,
   Database,
   FileText,
@@ -37,29 +42,35 @@ import "./design.css";
 
 const nav = [
   ["Work", "work"],
-  ["Research", "research"],
+  ["Foundations", "foundations"],
   ["Skills", "skills"],
-  ["About", "about"],
+  ["Experience", "experience"],
+  ["Research", "research"],
+  ["Education", "education"],
   ["Contact", "contact"],
 ];
 const projects = content.features;
-const media = import.meta.glob("../assets/*", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
+const projectIcons = [
+  FlaskConical,
+  BookOpen,
+  GitFork,
+  Database,
+  FileText,
+  Layers,
+];
+const skillGroups = [
+  ["Application engineering", ["Python", "FastAPI", "React"]],
+  ["Search & grounding", ["RAG", "BM25", "pgvector", "Reranking"]],
+  ["Evaluation", ["Model evaluation", "GPT-OSS"]],
+  ["Agents & state", ["LangGraph", "PostgreSQL"]],
+  ["Applied ML", ["TF-IDF", "scikit-learn", "LoRA"]],
+  ["Delivery", ["Docker"]],
+];
+const media = import.meta.glob(
+  "../assets/{invoicematch.png,resolveops.webp,finaudit.png}",
+  { eager: true, query: "?url", import: "default" },
+);
 const file = (name) => media["../assets/" + name];
-const categories = [
-  "Document intelligence",
-  "Agent workflows",
-  "Retrieval systems",
-];
-const tools = [
-  ["FastAPI", "PostgreSQL", "GPT-OSS"],
-  ["LangGraph", "FastAPI", "PostgreSQL"],
-  ["RAG", "pgvector", "FastAPI"],
-];
-const marks = [FileText, GitFork, BookOpen];
 function get(key) {
   try {
     return localStorage.getItem(key);
@@ -102,149 +113,305 @@ function Heading({ label, children }) {
     </motion.div>
   );
 }
-function Casebook() {
-  const [active, set] = useState(0),
-    p = projects[active],
-    Icon = marks[active];
+function SystemFlow({ project }) {
   return (
-    <section id="work" className="wrap block">
-      <Heading label="Selected engineering work">
+    <ol
+      className="system-flow"
+      aria-label={project.name + " processing stages"}
+    >
+      {project.flow.map((node, i) => (
+        <li key={node}>
+          {i > 0 && <ArrowRight size={14} aria-hidden="true" />}
+          <span>{node}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Casebook({ skill, setSkill, category, setCategory, openProject }) {
+  const categories = [...new Set(projects.map((p) => p.category))];
+  const shown = projects.filter(
+    (p) =>
+      (!category || p.category === category) &&
+      (!skill || p.stack.includes(skill)),
+  );
+  return (
+    <section id="work" className="wrap block work-section">
+      <Heading label="Selected AI systems">
         Systems in <i>practice.</i>
       </Heading>
-      <div className="case-nav" aria-label="Select featured project">
-        {projects.map((p, i) => (
+      <p className="chapter-lead">
+        Six projects across evaluation, document intelligence, and agent
+        workflows. Each includes the architecture, measured results, and where
+        the evidence runs out.
+      </p>
+      <div className="case-nav" aria-label="Filter projects">
+        {["", ...categories].map((c) => (
           <button
-            key={p.name}
-            aria-pressed={active === i}
-            onClick={() => set(i)}
+            key={c}
+            aria-pressed={category === c}
+            onClick={() => setCategory(c)}
           >
-            <small>0{i + 1}</small>
-            {p.name}
-            <ArrowUpRight size={16} />
+            {c || "All systems"}
           </button>
         ))}
       </div>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={p.name}
-          className={"case case-" + active}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.24 }}
-        >
-          <div className="case-copy">
-            <div className="meta">
-              <Icon size={17} /> {categories[active]}
-            </div>
-            <h3>{p.name}</h3>
-            <p className="pitch">{p.pitch}</p>
-            <p>{p.intro}</p>
-            <div className="tags">
-              {tools[active].map((t) => (
-                <span key={t}>{t}</span>
-              ))}
-            </div>
-            <Links items={p.links} />
-          </div>
-          <div className="product-stage">
-            <div className="window">
-              <div className="windowbar">
-                <span>● ● ●</span>
-                {p.name} / workspace
+      {skill && (
+        <button className="filter-chip" onClick={() => setSkill("")}>
+          Stack: {skill} <X size={15} />
+        </button>
+      )}
+      <div className="flagships">
+        {shown.map((p) => {
+          const Icon = projectIcons[projects.indexOf(p)];
+          return (
+            <motion.article
+              className="flagship"
+              layout="position"
+              key={p.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <div className="project-plate">
+                <Icon size={30} strokeWidth={1.3} />
+                <SystemFlow project={p} />
               </div>
-              <a href={file(p.image)}>
-                <img
-                  src={file(p.image)}
-                  alt={p.name + " application screenshot, open full size"}
-                />
-              </a>
-            </div>
-          </div>
-          <details key={p.name} className="case-notes">
-            <summary>
-              <FlaskConical size={17} /> Engineering decisions &amp; evaluation{" "}
-              <ChevronDown size={16} />
-            </summary>
-            {p.notes.map((n) => (
-              <p key={n}>{n}</p>
-            ))}
-            {active === 0 && (
-              <video
-                controls
-                preload="none"
-                poster={file("invoice-start.png")}
-                src={file("review.mp4")}
-                aria-label="InvoiceMatch walkthrough"
-              />
-            )}
-          </details>
-        </motion.div>
-      </AnimatePresence>
+              <div className="flagship-body">
+                <div className="meta">{p.category}</div>
+                <h3>{p.name}</h3>
+                <p className="pitch">{p.pitch}</p>
+                <p className="project-intro">{p.intro}</p>
+                <dl className="metric-pair">
+                  <dt>{p.metric}</dt>
+                  <dd>
+                    {p.values[0][1]} <ArrowRight size={15} aria-hidden="true" />{" "}
+                    {p.values[1][1]}
+                  </dd>
+                </dl>
+                <small className="metric-context">
+                  {p.values[0][0]} / {p.values[1][0]}
+                </small>
+                <div className="tags">
+                  {p.stack.slice(0, 4).map((t) => (
+                    <span key={t}>{t}</span>
+                  ))}
+                </div>
+                <button
+                  className="case-open"
+                  onClick={() => openProject(p)}
+                  aria-label={"Architecture and evaluation for " + p.name}
+                >
+                  Architecture &amp; evaluation <ArrowUpRight size={18} />
+                </button>
+              </div>
+            </motion.article>
+          );
+        })}
+      </div>
+      {!shown.length && (
+        <p>
+          No systems match both filters.{" "}
+          <button
+            className="filter-chip"
+            onClick={() => {
+              setCategory("");
+              setSkill("");
+            }}
+          >
+            Clear filters
+          </button>
+        </p>
+      )}
     </section>
   );
 }
+
+function ProjectDrawer({ project, onClose }) {
+  const dialog = useRef(null);
+  useEffect(() => {
+    if (project && !dialog.current.open) dialog.current.showModal();
+    if (!project && dialog.current.open) dialog.current.close();
+  }, [project]);
+  return (
+    <dialog
+      ref={dialog}
+      className="project-drawer"
+      aria-labelledby="drawer-title"
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) e.currentTarget.close();
+      }}
+    >
+      {project && (
+        <motion.div
+          className="drawer-inner"
+          key={project.id}
+          initial={{ opacity: 0.5, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.28 }}
+        >
+          <div className="drawer-bar">
+            <span className="meta">{project.category}</span>
+            <button
+              aria-label="Close case study"
+              onClick={() => dialog.current.close()}
+            >
+              <X />
+            </button>
+          </div>
+          <h2 id="drawer-title">{project.name}</h2>
+          <p className="pitch">{project.pitch}</p>
+          <SystemFlow project={project} />
+          <h3>Engineering decisions</h3>
+          <ul>
+            {project.notes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+          <h3>Recorded evaluation</h3>
+          <p>{project.scope}</p>
+          <table>
+            <caption>{project.metric}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Configuration</th>
+                <th scope="col">Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {project.values.map(([name, value]) => (
+                <tr key={name}>
+                  <th scope="row">{name}</th>
+                  <td>{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {project.id === "evalgate" && <GateReplay />}
+          <p className="caveat" role="note">
+            <strong>Scope and limitations</strong>
+            <br />
+            {project.caveat}
+          </p>
+          <div className="tags">
+            {project.stack.map((t) => (
+              <span key={t}>{t}</span>
+            ))}
+          </div>
+          {project.image && (
+            <details className="entry">
+              <summary>
+                View the product capture <ChevronDown size={17} />
+              </summary>
+              <a href={file(project.image)}>
+                <img
+                  loading="lazy"
+                  src={file(project.image)}
+                  alt={project.name + " recorded interface"}
+                />
+              </a>
+            </details>
+          )}
+          <Links items={project.links} />
+        </motion.div>
+      )}
+    </dialog>
+  );
+}
+
+function GateReplay() {
+  const [floor, setFloor] = useState(90);
+  return (
+    <div className="caveat">
+      <label htmlFor="eval-floor">Try a joint-match threshold · {floor}%</label>
+      <input
+        id="eval-floor"
+        type="range"
+        min="40"
+        max="100"
+        value={floor}
+        onChange={(e) => setFloor(Number(e.target.value))}
+      />
+      <p aria-live="polite">
+        Rules {42.5 >= floor ? "pass" : "fall below"} · 120B{" "}
+        {92.5 >= floor ? "passes" : "falls below"} the selected floor.
+      </p>
+    </div>
+  );
+}
+
 function Entry({ item }) {
   return (
     <details className="entry">
       <summary>
         <span>{item.name}</span>
-        <small>{item.summary}</small>
+        <small>
+          {item.status && <b>{item.status} · </b>}
+          {item.summary}
+        </small>
         <ChevronDown size={17} />
       </summary>
       <p>{item.detail}</p>
-      <Links items={item.links} />
+      {item.quote && (
+        <blockquote>
+          “{item.quote}” <cite>— IJIRT article abstract</cite>
+        </blockquote>
+      )}
+      {!!item.links.length && <Links items={item.links} />}
     </details>
   );
 }
 function Archive() {
-  const [q, set] = useState(""),
-    items = content.chapters["Project archive"].filter((i) =>
-      (i.name + " " + i.summary + " " + i.detail)
-        .toLowerCase()
-        .includes(q.toLowerCase()),
-    );
+  const [q, set] = useState("");
+  const items = content.chapters["Project archive"];
+  const supporting = /payment risk|saas churn|datalens|kubeiq/i;
   return (
-    <section className="wrap archive">
-      <details>
-        <summary>
-          <FolderGit2 />
-          Explore the project archive{" "}
-          <small>{content.chapters["Project archive"].length} projects</small>
-          <ChevronDown />
-        </summary>
-        <label className="search">
-          <Search size={16} />
-          <input
-            placeholder="Search by project or technology"
-            value={q}
-            onChange={(e) => set(e.target.value)}
-            aria-label="Search projects"
-          />
-        </label>
-        {items.map((i) => (
-          <Entry key={i.name} item={i} />
-        ))}
-        {!items.length && <p>No projects match “{q}”.</p>}
-      </details>
-    </section>
-  );
-}
-function Research() {
-  return (
-    <section id="research" className="research block">
+    <section id="foundations" className="about block">
       <div className="wrap split">
         <div>
-          <Heading label="Research">
-            Questions worth <i>testing.</i>
+          <Heading label="Foundations">
+            Beyond the <i>flagships.</i>
           </Heading>
-          <p>
-            Reliability, infrastructure and machine learning, from Raspberry Pi
-            hardware to cloud workloads.
-          </p>
+          {items
+            .filter((i) => supporting.test(i.name))
+            .map((i) => (
+              <Entry key={i.name} item={i} />
+            ))}
+          <details className="archive">
+            <summary>
+              <FolderGit2 size={18} /> More projects <ChevronDown size={16} />
+            </summary>
+            <label className="search">
+              <Search size={16} />
+              <input
+                placeholder="Search additional work"
+                aria-label="Search projects"
+                value={q}
+                onChange={(e) => set(e.target.value)}
+              />
+            </label>
+            {items
+              .filter(
+                (i) =>
+                  !supporting.test(i.name) &&
+                  (i.name + " " + i.detail)
+                    .toLowerCase()
+                    .includes(q.toLowerCase()),
+              )
+              .map((i) => (
+                <Entry key={i.name} item={i} />
+              ))}
+          </details>
         </div>
-        <div>
-          {content.chapters.Research.map((i) => (
+        <div className="collection">
+          <h3>Open data collections</h3>
+          <p>
+            Generators and starter analyses for testing models and exploring
+            data.
+          </p>
+          {content.chapters.Datasets.map((i) => (
             <Entry key={i.name} item={i} />
           ))}
         </div>
@@ -252,115 +419,306 @@ function Research() {
     </section>
   );
 }
-function Skills() {
+function Research() {
+  const [status, setStatus] = useState("");
+  const records = content.chapters.Research;
+  return (
+    <section id="research" className="research block">
+      <div className="wrap split">
+        <div>
+          <Heading label="Research & intellectual property">
+            Questions worth <i>testing.</i>
+          </Heading>
+          <p>
+            Reliability, infrastructure and machine learning, from Raspberry Pi
+            devices to cloud workloads.
+          </p>
+        </div>
+        <div>
+          <div className="case-nav compact" aria-label="Filter research">
+            {["", "Published", "Presented", "Registered IP"].map((s) => (
+              <button
+                key={s}
+                aria-pressed={status === s}
+                onClick={() => setStatus(s)}
+              >
+                {s || "All work"}
+              </button>
+            ))}
+          </div>
+          {records
+            .filter((r) => !status || r.status === status)
+            .map((i) => (
+              <Entry key={i.name} item={i} />
+            ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+function Skills({ selectSkill }) {
   return (
     <section id="skills" className="wrap block skill-section">
       <Heading label="Capabilities">
         From models to <i>operations.</i>
       </Heading>
+      <p className="chapter-lead">
+        Pick a tool or technique to see where I used it.
+      </p>
       <div className="skill-grid">
-        {[
-          [
-            FlaskConical,
-            "Model evaluation",
-            "Benchmark design, prompt comparisons and failure analysis.",
-            "EvalGate-SLM",
-            "EvalGate-SLM",
-          ],
-          [
-            Layers,
-            "Applied AI",
-            "Retrieval, document extraction and approval-gated agents.",
-            "ResolveOps Agent",
-            "ResolveOps-Agent",
-          ],
-          [
-            Database,
-            "Systems & delivery",
-            "Python APIs, PostgreSQL, containerisation and reproducible builds.",
-            "InvoiceMatch",
-            "invoicematch-document-ai",
-          ],
-        ].map(([Icon, name, desc, project, repo]) => (
-          <article key={name}>
-            <Icon />
-            <h3>{name}</h3>
-            <p>{desc}</p>
-            <a href={"https://github.com/RenoX23/" + repo}>
-              {project} <ArrowUpRight size={15} />
-            </a>
+        {skillGroups.map(([group, items]) => (
+          <article key={group}>
+            <h3>{group}</h3>
+            <div className="tags">
+              {items.map((skill) => (
+                <button key={skill} onClick={() => selectSkill(skill)}>
+                  {skill}{" "}
+                  <small>
+                    {projects.filter((p) => p.stack.includes(skill)).length}
+                  </small>
+                </button>
+              ))}
+            </div>
           </article>
         ))}
       </div>
     </section>
   );
 }
-function Background() {
+function Experience() {
   return (
-    <>
-      <section className="wrap block split">
+    <section className="about block" id="experience">
+      <div className="wrap split">
         <div>
-          <Heading label="Open datasets">
-            Working <i>collections.</i>
+          <Heading label="Experience">
+            From research to <i>delivery.</i>
           </Heading>
           <p>
-            Generators and starter analyses for testing models and exploring
-            data.
+            I bring cloud operations and software delivery experience to applied
+            AI engineering.
           </p>
         </div>
         <div>
-          {content.chapters.Datasets.map((i) => (
-            <Entry key={i.name} item={i} />
+          {[
+            [
+              "May–Jun 2026",
+              "AI Research Intern · Mesanite / IIIC",
+              "Built GapIQ, a résumé-to-job matcher pairing weighted lexical scores with model-generated skill-gap explanations.",
+            ],
+            [
+              "Dec 2025–Jan 2026",
+              "DevOps Trainee · C-DAC",
+              "Hands-on work with Terraform, Kubernetes autoscaling, Jenkins, and monitoring.",
+            ],
+            [
+              "Oct 2024–Feb 2025",
+              "IBM Cloud training",
+              "Worked with IBM Kubernetes Service, CI/CD, Prometheus, and Grafana.",
+            ],
+          ].map(([year, name, desc]) => (
+            <div className="timeline" key={name}>
+              <small>{year}</small>
+              <div>
+                <h3>{name}</h3>
+                <p>{desc}</p>
+              </div>
+            </div>
           ))}
         </div>
-      </section>
-      <Skills />
-      <section className="about block" id="about">
-        <div className="wrap split">
-          <div>
-            <Heading label="Experience & education">
-              Behind <i>the work.</i>
-            </Heading>
-            <p>
-              I bring a cloud operations background to applied AI engineering. I
-              work in Bengaluru, where I’m pursuing an M.Tech in Computer
-              Science at CHRIST University.
-            </p>
+      </div>
+    </section>
+  );
+}
+function Education() {
+  return (
+    <section id="education" className="wrap block split">
+      <div>
+        <Heading label="Education">
+          Academic <i>background.</i>
+        </Heading>
+        {content.chapters.Education.map((i) => (
+          <div className="degree" key={i.name}>
+            <h3>{i.name}</h3>
+            <p>{i.summary}</p>
+            <strong>{i.detail}</strong>
           </div>
-          <div>
-            {[
-              [
-                "2026",
-                "Mesanite Software Solutions",
-                "AI research internship · NLP matching and evaluation",
-              ],
-              [
-                "2025–26",
-                "C-DAC, Bengaluru",
-                "DevOps training · Terraform, Kubernetes and monitoring",
-              ],
-              [
-                "2024–25",
-                "IBM Cloud training",
-                "Kubernetes Service, CI/CD and observability",
-              ],
-            ].map(([year, name, desc]) => (
-              <div className="timeline" key={name}>
-                <small>{year}</small>
-                <div>
-                  <h3>{name}</h3>
-                  <p>{desc}</p>
-                </div>
-              </div>
-            ))}
-            <Entry item={content.chapters["Behind the work"][0]} />
-          </div>
+        ))}
+      </div>
+      <div className="collection">
+        <h3>Recognition &amp; credentials</h3>
+        {content.chapters.Credentials.map((i) => (
+          <Entry key={i.name} item={i} />
+        ))}
+        <a className="trace-link" href="#research">
+          Publications, presentations and registered work{" "}
+          <ArrowUpRight size={15} />
+        </a>
+      </div>
+    </section>
+  );
+}
+function ChapterRail() {
+  const [active, setActive] = useState("home");
+  useEffect(() => {
+    const chapters = ["home", ...nav.map(([, id]) => id)].map((id) =>
+      document.getElementById(id),
+    );
+    const update = () =>
+      setActive(
+        chapters.findLast(
+          (e) => e && e.getBoundingClientRect().top <= innerHeight * 0.44,
+        )?.id || "home",
+      );
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  return (
+    <aside className="chapter-rail" aria-label="Page chapters">
+      {[["Intro", "home"], ...nav].map(([name, id]) => (
+        <a
+          key={id}
+          href={"#" + id}
+          aria-current={active === id ? "location" : undefined}
+        >
+          {name}
+          <span />
+        </a>
+      ))}
+    </aside>
+  );
+}
+function EvidenceSearch({ openProject }) {
+  const dialog = useRef(null),
+    input = useRef(null);
+  const [query, setQuery] = useState("");
+  function open() {
+    if (dialog.current.open || document.querySelector(".project-drawer[open]"))
+      return;
+    setQuery("");
+    dialog.current.showModal();
+    input.current.focus();
+  }
+  useEffect(() => {
+    function shortcut(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        open();
+      }
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const hits = projects.filter((p) => {
+    const evidence = [
+      p.name,
+      p.intro,
+      p.metric,
+      p.scope,
+      p.caveat,
+      ...p.stack,
+      ...p.notes,
+      ...p.flow,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return terms.every((term) => evidence.includes(term));
+  });
+  return (
+    <>
+      <button
+        className="evidence-search-button"
+        onClick={open}
+        aria-label="Search project evidence"
+      >
+        <Search size={17} />
+      </button>
+      <dialog
+        className="evidence-search"
+        ref={dialog}
+        aria-labelledby="evidence-search-title"
+      >
+        <div className="drawer-bar">
+          <h2 id="evidence-search-title">Search project evidence</h2>
+          <button
+            aria-label="Close search"
+            onClick={() => dialog.current.close()}
+          >
+            <X size={20} />
+          </button>
         </div>
-      </section>
+        <label className="search">
+          <Search size={16} />
+          <input
+            ref={input}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Try pgvector or approval"
+            aria-label="Find a project"
+          />
+        </label>
+        {hits.map((p) => (
+          <button
+            className="search-hit"
+            key={p.id}
+            onClick={() => {
+              dialog.current.close();
+              openProject(p);
+            }}
+          >
+            <strong>{p.name}</strong>
+            <small>{p.pitch}</small>
+            <ArrowUpRight size={17} />
+          </button>
+        ))}
+        {!hits.length && <p role="status">No projects match these terms.</p>}
+      </dialog>
     </>
   );
 }
-function HeroEvidence() {
+function Cursor({ reduced }) {
+  const x = useMotionValue(-80),
+    y = useMotionValue(-80);
+  const position = {
+    x: useSpring(x, { stiffness: 430, damping: 35 }),
+    y: useSpring(y, { stiffness: 430, damping: 35 }),
+  };
+  const ring = useRef(null);
+  useEffect(() => {
+    if (reduced) return;
+    function move(e) {
+      if (e.pointerType !== "mouse" || !ring.current) return;
+      x.set(e.clientX);
+      y.set(e.clientY);
+      ring.current.classList.add("visible");
+      ring.current.classList.toggle(
+        "active",
+        Boolean(e.target.closest?.("a,button,summary")),
+      );
+    }
+    function hide() {
+      ring.current?.classList.remove("visible");
+    }
+    window.addEventListener("pointermove", move, { passive: true });
+    document.documentElement.addEventListener("pointerleave", hide);
+    window.addEventListener("blur", hide);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", hide);
+      window.removeEventListener("blur", hide);
+    };
+  }, [reduced, x, y]);
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="cursor"
+      ref={ring}
+      style={position}
+    />
+  );
+}
+function HeroEvidence({ openProject }) {
   const [step, setStep] = useState(1);
   const stages = [
     {
@@ -451,6 +809,12 @@ function HeroEvidence() {
       <a className="trace-link" href={file("invoicematch.png")}>
         Inspect recorded review <ArrowUpRight size={15} />
       </a>
+      <button
+        className="trace-link"
+        onClick={() => openProject(projects.find((p) => p.id === "invoice"))}
+      >
+        Explore the system <ArrowRight size={15} />
+      </button>
     </article>
   );
 }
@@ -465,9 +829,50 @@ function App() {
         (!get("arrival-blueprint-1") ||
           new URLSearchParams(location.search).get("intro") === "1") &&
         !location.hash &&
+        !new URLSearchParams(location.search).has("work") &&
         !matchMedia("(prefers-reduced-motion: reduce)").matches,
     );
-  const cursor = useRef(null);
+  const [skill, setSkill] = useState("");
+  const [category, setCategory] = useState("");
+  const [project, setProject] = useState(() =>
+    projects.find(
+      (p) => p.id === new URLSearchParams(location.search).get("work"),
+    ),
+  );
+  const [copied, setCopied] = useState("");
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 160,
+    damping: 26,
+  });
+  function openProject(p) {
+    const url = new URL(location.href);
+    url.searchParams.set("work", p.id);
+    history.replaceState(null, "", url);
+    setProject(p);
+  }
+  function closeProject() {
+    const url = new URL(location.href);
+    url.searchParams.delete("work");
+    history.replaceState(null, "", url);
+    setProject(undefined);
+  }
+  function selectSkill(value) {
+    setCategory("");
+    setSkill(value);
+    document.getElementById("work").scrollIntoView();
+    document
+      .getElementById("work")
+      .querySelector("button")
+      ?.focus({ preventScroll: true });
+  }
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText("renoldstephen23@gmail.com");
+      setCopied("Email copied");
+    } catch {
+      setCopied("Select the email address to copy it.");
+    }
+  }
   useEffect(() => {
     document.documentElement.dataset.edition = studio ? "studio" : "night";
     save("edition", studio ? "studio" : "night");
@@ -489,20 +894,6 @@ function App() {
       window.removeEventListener("keydown", skip);
     };
   }, [intro]);
-  useEffect(() => {
-    const move = (e) => {
-      if (cursor.current) {
-        cursor.current.style.transform =
-          "translate(" + e.clientX + "px," + e.clientY + "px)";
-        cursor.current.classList.toggle(
-          "active",
-          !!e.target.closest("a,button,summary"),
-        );
-      }
-    };
-    window.addEventListener("pointermove", move);
-    return () => window.removeEventListener("pointermove", move);
-  }, []);
   function switchTheme(e) {
     const bounds = e.currentTarget.getBoundingClientRect();
     const x = e.detail ? e.clientX : bounds.left + bounds.width / 2;
@@ -545,8 +936,12 @@ function App() {
       <a className="skip" href="#work">
         Skip to work
       </a>
-      <motion.div className="progress" style={{ scaleX: scrollYProgress }} />
-      <div className="cursor" ref={cursor} />
+      <motion.div
+        className="progress"
+        style={{ scaleX: reduced ? scrollYProgress : smoothProgress }}
+      />
+      <Cursor reduced={reduced} />
+      <ChapterRail />
       <AnimatePresence>
         {intro && (
           <motion.div
@@ -612,6 +1007,7 @@ function App() {
             {studio ? <Moon /> : <Sun />}
             <span>{studio ? "Blueprint Monograph" : "Night Lab"}</span>
           </button>
+          <EvidenceSearch openProject={openProject} />
           <button
             className="hamb"
             aria-expanded={menu}
@@ -640,8 +1036,9 @@ function App() {
                 can <i>question.</i>
               </motion.h1>
               <p>
-                I’m Renold. I build the data infrastructure and AI systems
-                behind document review, grounded answers and human decisions.
+                I’m Renold Stephen R, an applied AI engineer in Bengaluru. I
+                build systems that cite their sources, get tested against
+                baselines, and give people control over consequential decisions.
               </p>
               <div className="actions">
                 <a className="cta" href="#work">
@@ -653,7 +1050,7 @@ function App() {
               </div>
             </div>
             <div className="artifact">
-              <HeroEvidence />
+              <HeroEvidence openProject={openProject} />
             </div>
           </div>
           <div className="wrap hero-foot">
@@ -665,10 +1062,18 @@ function App() {
             </span>
           </div>
         </section>
-        <Casebook />
+        <Casebook
+          skill={skill}
+          setSkill={setSkill}
+          category={category}
+          setCategory={setCategory}
+          openProject={openProject}
+        />
         <Archive />
+        <Skills selectSkill={selectSkill} />
+        <Experience />
         <Research />
-        <Background />
+        <Education />
       </main>
       <footer id="contact">
         <div className="wrap">
@@ -679,6 +1084,17 @@ function App() {
             <Mail />
             renoldstephen23@gmail.com <ArrowUpRight />
           </a>
+          <div className="contact-actions">
+            <button className="filter-chip" onClick={copyEmail}>
+              {copied === "Email copied" ? (
+                <Check size={16} />
+              ) : (
+                <Copy size={16} />
+              )}{" "}
+              Copy email
+            </button>
+            <span role="status">{copied}</span>
+          </div>
           <Links
             items={[
               ["GitHub", "https://github.com/RenoX23"],
@@ -686,8 +1102,20 @@ function App() {
               ["Back to top", "#home"],
             ]}
           />
+          {!reduced && (
+            <button
+              className="replay"
+              onClick={() => {
+                window.scrollTo({ top: 0, behavior: "instant" });
+                setIntro(true);
+              }}
+            >
+              <RotateCcw size={15} /> Replay opening
+            </button>
+          )}
         </div>
       </footer>
+      <ProjectDrawer project={project} onClose={closeProject} />
     </MotionConfig>
   );
 }

@@ -1,17 +1,13 @@
-# Renold Stephen R — portfolio
+﻿# Renold Stephen R — Applied AI Engineering
 
-React and Vite power the portfolio. Framer Motion handles the entrance, project changes, reading progress and chapter reveals. The hero walks through a recorded InvoiceMatch discrepancy. Visitors can inspect the source, comparison and reviewer decision in Night Lab or Blueprint Monograph. Font files and project media ship with the site.
+The portfolio opens with a recorded InvoiceMatch review and presents six systems across evaluation, document intelligence and agent workflows. Each case study includes the architecture, engineering decisions, recorded benchmark, limitations and source links. Open a shared case study with a URL such as `?work=evalgate`.
 
-Run `npm ci` and `npm run dev` for local development. Run `npm test` and `npm run build` for release checks. To run the browser checks, start `npm run preview -- --port 4183` and run `node tests/browser.mjs` with Microsoft Edge installed.
+Browse the project archive or filter the flagship systems by category or stack. Press Ctrl+K or Cmd+K to search the project evidence. Night Lab and Blueprint Monograph share the same content and respect reduced-motion preferences.
 
-Edit the public project inventory in src/content.json. Private intake stays under context/. Vercel builds the production site from the Vite configuration and serves dist/.
+Run `npm ci` followed by `npm run dev` on Node 22.12+. Before release, run `npm test` and `npm run build`. For the browser checks, run `npm run preview -- --port 4183` and then `node tests/browser.mjs` with Edge installed. Set `PORTFOLIO_URL` to test a deployment.
 
-Design references: [Bruno Simon](https://bruno-simon.com/) for an interactive introduction and [Dennis Snellenberg](https://www.dennissnellenberg.com/work) for an immediately navigable work index. The casebook and edition treatments were designed for this portfolio.
+The public content is in `src/content.json`. Benchmark values reflect the linked project reports. Research records distinguish journal publication, conference presentation, registered IP and work in progress. Private intake lives in `context/`.
+
+The site uses React, Vite, Framer Motion, and native browser transitions. The current production build is published with `npx vercel --prod`. Automatic deployment requires connecting the GitHub integration to this repository.
 
 [Open the public portfolio](https://renox23-portfolio-dev.vercel.app/)
-
-![Night Lab opening on desktop](docs/night-lab.jpg)
-
-[View the Blueprint Monograph opening](docs/blueprint-monograph.jpg)
-
-The current production build was published with the Vercel CLI. To release another build from this linked workspace, run `npx vercel --prod`. Automatic GitHub deployment requires granting the Vercel GitHub integration access to this repository.

@@ -1,78 +1,191 @@
 {
   "features": [
     {
-      "name": "InvoiceMatch",
-      "pitch": "When the price on the page doesn’t match the order.",
-      "intro": "A reviewer can trace a flagged invoice price to its PDF excerpt, compare it with the purchase order, and save a decision.",
+      "id": "evalgate",
+      "name": "EvalGate-SLM",
+      "category": "Evaluation",
+      "pitch": "Know what changed before a model ships.",
+      "intro": "Compare support-triage prompts on fixed cases and apply a release policy to recorded outputs.",
+      "stack": ["Python", "FastAPI", "React", "GPT-OSS", "Model evaluation"],
+      "flow": ["Synthetic cases", "Score outputs", "Release gate"],
+      "metric": "Joint exact match",
+      "values": [
+        ["Keyword rules", "42.5%"],
+        ["GPT-OSS 120B, direct", "92.5%"]
+      ],
+      "scope": "200 synthetic held-out rows from 50 scenario groups. Both configurations completed all 200 rows.",
+      "caveat": "The 120B model missed 7 of 50 adversarial cases. The aggregate policy had no separate adversarial floor.",
       "notes": [
-        "FastAPI handles document review, exact decimal arithmetic checks prices, and PostgreSQL stores decisions in the hosted app.",
-        "On 12 synthetic PDFs across two layouts, rules and GPT-OSS 20B both matched 140 of 140 labelled fields. Rules stayed the default for uploads. The small benchmark leaves performance on unfamiliar layouts open."
+        "Joint match requires both predicted fields to equal the reference.",
+        "Incomplete runs are blocked and their complete-set scores are withheld."
       ],
       "links": [
-        ["Live demo ↗", "https://invoicematch-inky.vercel.app/"],
-        ["GitHub ↗", "https://github.com/RenoX23/invoicematch-document-ai"]
-      ],
-      "image": "invoicematch.png"
+        ["Live demo", "https://evalgate-slm.vercel.app"],
+        ["GitHub", "https://github.com/RenoX23/EvalGate-SLM"],
+        [
+          "Evaluation evidence",
+          "https://github.com/RenoX23/EvalGate-SLM/blob/main/docs/results.md"
+        ]
+      ]
     },
     {
-      "name": "ResolveOps Agent",
-      "pitch": "Who gets to approve a refund?",
-      "intro": "A support ticket becomes a proposed action. A reviewer can follow the policy decision before a simulated refund reaches the ledger.",
+      "id": "finaudit",
+      "name": "FinAudit-RAG",
+      "category": "Retrieval & documents",
+      "pitch": "Give every answer a page to stand on.",
+      "intro": "Ask questions about financial documents, verify the cited page, and inspect the calculation behind an answer.",
+      "stack": ["Python", "FastAPI", "PostgreSQL", "pgvector", "RAG"],
+      "flow": ["PDF pages", "Retrieve + compute", "Cite or abstain"],
+      "metric": "Correct calculations",
+      "values": [
+        ["Vector baseline", "2/30"],
+        ["FinAudit-RAG", "29/30"]
+      ],
+      "scope": "120 fixed development questions. The calculation subset contains 30 questions.",
+      "caveat": "The development set is not an independent test. FinAudit gave two false answers and abstained on three answerable questions.",
       "notes": [
-        "LangGraph coordinates intake, FastAPI checks policy, and PostgreSQL records the decision. On 36 paired synthetic tickets, model intake passed 32 cases against 23 for rules. Two incorrect refund proposals were stopped before the ledger."
+        "Numeric questions use deterministic Python calculations.",
+        "Abstentions and reference-page matches are scored separately from calculations."
       ],
       "links": [
-        ["Live demo ↗", "https://resolveops-agent.vercel.app"],
-        ["GitHub ↗", "https://github.com/RenoX23/ResolveOps-Agent"]
+        ["Live demo", "https://finaudit-rag.vercel.app"],
+        ["GitHub", "https://github.com/RenoX23/FinAudit-rag"],
+        [
+          "Evaluation evidence",
+          "https://github.com/RenoX23/FinAudit-rag/tree/main/evals/results/2026-11-28"
+        ]
+      ],
+      "image": "finaudit.png"
+    },
+    {
+      "id": "resolveops",
+      "name": "ResolveOps Agent",
+      "category": "Agent workflows",
+      "pitch": "Let people authorise consequential actions.",
+      "intro": "Triage a support ticket, check order policy and pause for operator approval before writing a simulated refund.",
+      "stack": [
+        "Python",
+        "LangGraph",
+        "FastAPI",
+        "PostgreSQL",
+        "React",
+        "GPT-OSS"
+      ],
+      "flow": ["Ticket intake", "Policy + approval", "Mock ledger"],
+      "metric": "Intake cases passed",
+      "values": [
+        ["Rules baseline", "23/36"],
+        ["GPT-OSS 20B", "32/36"]
+      ],
+      "scope": "Paired synthetic intake set. A separate offline replay covered 40 workflow cases.",
+      "caveat": "The model proposed two refunds that should have escalated. Both stopped before the simulated ledger.",
+      "notes": [
+        "Store approval checkpoints in PostgreSQL and revalidate order evidence before a write.",
+        "Keep the model out of the eligibility check and ledger write."
+      ],
+      "links": [
+        ["Live demo", "https://resolveops-agent.vercel.app"],
+        ["GitHub", "https://github.com/RenoX23/ResolveOps-Agent"],
+        [
+          "Evaluation evidence",
+          "https://github.com/RenoX23/ResolveOps-Agent/blob/main/docs/evaluation.md"
+        ]
       ],
       "image": "resolveops.webp"
     },
     {
-      "name": "FinAudit-RAG",
-      "pitch": "An answer you can take back to the page.",
-      "intro": "Ask a financial question, inspect the cited PDF and follow the calculation behind the answer.",
+      "id": "indic",
+      "name": "IndicCompliance",
+      "category": "Retrieval & documents",
+      "pitch": "Find the clause before interpreting it.",
+      "intro": "Search official RBI and SEBI documents with page-level citations across a pinned collection.",
+      "stack": ["Python", "FastAPI", "BM25", "RAG", "Reranking", "Docker"],
+      "flow": ["Official PDFs", "Hybrid retrieval", "Page citations"],
+      "metric": "NBFC passage Hit@3",
+      "values": [
+        ["Dense retrieval", "8/10"],
+        ["Hybrid retrieval", "9/10"],
+        ["Hybrid + reranking", "10/10"]
+      ],
+      "scope": "10 contributor-authored NBFC retrieval questions. The overall collection contains eight official PDFs and 456 pages.",
+      "caveat": "Hit@3 measures passage retrieval. Answer pilots found passage misinterpretations. Reranking also reduced Hit@3 on the separate SEBI pilot.",
       "notes": [
-        "FastAPI and PostgreSQL with pgvector support retrieval. The 120-question development benchmark recorded two false answers and three abstentions on answerable questions. It measures regression on a fixed document collection."
+        "Fuse dense and keyword ranks to support paraphrases and exact references.",
+        "Retain document, version and page identifiers through retrieval."
       ],
       "links": [
-        ["Live demo ↗", "https://finaudit-rag.vercel.app"],
-        ["GitHub ↗", "https://github.com/RenoX23/FinAudit-rag"]
+        ["Live demo", "https://indiccompliance.vercel.app"],
+        [
+          "GitHub",
+          "https://github.com/RenoX23/regulatory-compliance-hybrid-rag"
+        ],
+        [
+          "Evaluation evidence",
+          "https://github.com/RenoX23/regulatory-compliance-hybrid-rag/tree/main/eval/reports"
+        ]
+      ]
+    },
+    {
+      "id": "invoice",
+      "name": "InvoiceMatch",
+      "category": "Retrieval & documents",
+      "pitch": "Make a discrepancy traceable.",
+      "intro": "Compare an invoice with a purchase order and keep the source evidence alongside the review decision.",
+      "stack": ["Python", "FastAPI", "PostgreSQL", "Docker", "GPT-OSS"],
+      "flow": ["Invoice + order", "Decimal checks", "Reviewer decision"],
+      "metric": "Extracted fields matched",
+      "values": [
+        ["Rules", "140/140"],
+        ["GPT-OSS 20B", "140/140"]
       ],
-      "image": "finaudit.png"
+      "scope": "12 synthetic PDFs across two layouts. Both modes also avoided marking any of six discrepancies as matches.",
+      "caveat": "The paired evaluation is small. Rules stayed the default because the model showed no improvement on this set.",
+      "notes": [
+        "Extract values with references. Use exact decimal arithmetic for reconciliation.",
+        "Persist the order version and reviewer decision so the result stays auditable."
+      ],
+      "links": [
+        ["Live demo", "https://invoicematch-inky.vercel.app"],
+        ["GitHub", "https://github.com/RenoX23/invoicematch-document-ai"],
+        [
+          "Evaluation evidence",
+          "https://github.com/RenoX23/invoicematch-document-ai/tree/main/benchmarks"
+        ]
+      ],
+      "image": "invoicematch.png"
+    },
+    {
+      "id": "issuelens",
+      "name": "IssueLens",
+      "category": "Retrieval & documents",
+      "pitch": "Route the issue. Find the relevant docs.",
+      "intro": "Classify GitHub issues and surface React documentation excerpts for a maintainer to review.",
+      "stack": ["Python", "FastAPI", "scikit-learn", "TF-IDF", "BM25", "LoRA"],
+      "flow": ["GitHub issue", "Classify + rank", "Docs for review"],
+      "metric": "Validation macro-F1",
+      "values": [
+        ["Keyword rules", "0.474"],
+        ["TF-IDF + logistic regression", "0.749"],
+        ["BERT-tiny + LoRA", "0.408"]
+      ],
+      "scope": "299 validation issues. Retrieval is evaluated separately with ten synthetic cases and five self-reviewed paraphrases.",
+      "caveat": "The previously explored test split contains a duplicate. Small retrieval samples limit conclusions about broader coverage.",
+      "notes": [
+        "Prefer TF-IDF and logistic regression when the measured classifier beats the small Transformer.",
+        "Rank documentation independently of issue classification."
+      ],
+      "links": [
+        ["Live demo", "https://issuelens-ai.vercel.app"],
+        ["GitHub", "https://github.com/RenoX23/issuelens-ai"],
+        [
+          "Evaluation evidence",
+          "https://github.com/RenoX23/issuelens-ai/blob/main/docs/phase-2-classification.txt"
+        ]
+      ]
     }
   ],
   "chapters": {
     "Project archive": [
-      {
-        "name": "EvalGate-SLM",
-        "summary": "When is a model ready for release?",
-        "detail": "A support-triage dashboard compares prompts on synthetic cases and exposes failed checks using recorded outputs.",
-        "links": [
-          ["GitHub ↗", "https://github.com/RenoX23/EvalGate-SLM"],
-          ["Demo ↗", "https://evalgate-slm.vercel.app"]
-        ]
-      },
-      {
-        "name": "IssueLens",
-        "summary": "Route an issue and find relevant documentation.",
-        "detail": "TF-IDF classification and ranked documentation retrieval support human review. The retrieval pilot is small.",
-        "links": [
-          ["GitHub ↗", "https://github.com/RenoX23/issuelens-ai"],
-          ["Demo ↗", "https://issuelens-ai.vercel.app"]
-        ]
-      },
-      {
-        "name": "IndicCompliance",
-        "summary": "Trace a regulatory question to an official page.",
-        "detail": "Dense and keyword retrieval search RBI and SEBI documents. Small retrieval pilots leave answer accuracy an open question.",
-        "links": [
-          [
-            "GitHub ↗",
-            "https://github.com/RenoX23/regulatory-compliance-hybrid-rag"
-          ],
-          ["Demo ↗", "https://indiccompliance.vercel.app"]
-        ]
-      },
       {
         "name": "DataLens",
         "summary": "Inspect a dataset before training.",
@@ -183,46 +296,59 @@
     ],
     "Research": [
       {
-        "name": "Object detection on Raspberry Pi",
-        "summary": "Published · IJIRT, May 2025",
-        "detail": "The study pairs YOLO object detection with Raspberry Pi hardware.",
+        "name": "Real-Time Object Detection System Using YOLO and Raspberry Pi",
+        "summary": "IJIRT · May 2025",
+        "detail": "Prototype for assistive navigation. YOLOv5 runs on a Raspberry Pi 4B alongside an ultrasonic distance sensor and provides spoken feedback.",
         "links": [
-          ["Read source ↗", "https://ijirt.org/Article?manuscript=178465"]
-        ]
+          ["Journal article", "https://ijirt.org/article?manuscript=178465"]
+        ],
+        "status": "Published",
+        "quote": "ensuring a balance between detection accuracy and processing speed"
       },
       {
-        "name": "Anomalies in cloud ETL pipelines",
-        "summary": "Presented · ADCIS 2026",
+        "name": "Detecting and quarantining data quality anomalies in cloud ETL",
+        "summary": "ADCIS 2026 · Paper 991",
         "detail": "Unsupervised learning for detecting and quarantining data quality anomalies in cloud-native pipelines.",
-        "links": []
+        "links": [
+          [
+            "Conference programme",
+            "https://www.scrs.in/conference/adcis2026/page/ADCIS_2026_Program_Schedule"
+          ]
+        ],
+        "status": "Presented"
       },
       {
-        "name": "Kubernetes under bursty workloads",
-        "summary": "Presented · ICSISCET 2026",
+        "name": "SLA and carbon trade-offs in Kubernetes autoscaling",
+        "summary": "ICSISCET 2026 · Paper 1255",
         "detail": "A study of service-level and carbon trade-offs in autoscaling microservices.",
-        "links": []
+        "links": [
+          [
+            "Conference programme",
+            "https://www.scrs.in/conference/ICSISCET2026/page/ICSISCET_2026_Program_Schedule"
+          ]
+        ],
+        "status": "Presented"
       },
       {
         "name": "Explainable log anomaly detection",
         "summary": "Dissertation in progress",
         "detail": "Investigating how an operator can interpret unusual behaviour in system logs.",
-        "links": [
-          [
-            "Read source ↗",
-            "https://github.com/RenoX23/adaptive-xai-log-anomaly"
-          ]
-        ]
+        "links": [],
+        "status": "In progress"
       },
       {
         "name": "Kafka–Spark failure prediction",
         "summary": "Research draft",
         "detail": "Fault-injection experiments examine which signals precede pipeline failure. Findings remain exploratory.",
-        "links": [
-          [
-            "Read source ↗",
-            "https://github.com/RenoX23/kakfa-spark-injection-benchmark"
-          ]
-        ]
+        "links": [],
+        "status": "Draft"
+      },
+      {
+        "name": "Multimodal pill recognition",
+        "status": "Registered IP",
+        "summary": "Copyright registration · 2026",
+        "detail": "Registered collaborative work on multimodal pill recognition and explainability. Registration documents ownership of the work.",
+        "links": []
       }
     ],
     "Datasets": [
@@ -267,6 +393,44 @@
             "Claude Code credential ↗",
             "https://academy.claude.com/verify/0945ed0973258bacb8d1fc0510e28006"
           ],
+          [
+            "Human-agent teams credential ↗",
+            "https://academy.claude.com/verify/d82a6d93d20f16208771c998a16a806e"
+          ]
+        ]
+      }
+    ],
+    "Education": [
+      {
+        "name": "M.Tech in Computer Science",
+        "summary": "CHRIST University · 2025–2027",
+        "detail": "3.7 / 4.0 CGPA",
+        "links": []
+      },
+      {
+        "name": "B.Tech in Information Science and Engineering",
+        "summary": "Cambridge Institute of Technology · 2021–2025",
+        "detail": "8.36 / 10.0 CGPA",
+        "links": []
+      }
+    ],
+    "Credentials": [
+      {
+        "name": "Claude Code 101",
+        "summary": "Claude Academy",
+        "detail": "Claude Code fundamentals.",
+        "links": [
+          [
+            "Claude Code credential ↗",
+            "https://academy.claude.com/verify/0945ed0973258bacb8d1fc0510e28006"
+          ]
+        ]
+      },
+      {
+        "name": "Building Effective Human-Agent Teams",
+        "summary": "Claude Academy",
+        "detail": "Patterns for coordinating human and agent work.",
+        "links": [
           [
             "Human-agent teams credential ↗",
             "https://academy.claude.com/verify/d82a6d93d20f16208771c998a16a806e"
