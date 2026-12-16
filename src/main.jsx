@@ -33,7 +33,6 @@ import "@fontsource-variable/newsreader/wght.css";
 import "@fontsource-variable/newsreader/wght-italic.css";
 import "@fontsource-variable/dm-sans";
 import content from "./content.json";
-import Sculpture from "./Sculpture";
 import "./design.css";
 
 const nav = [
@@ -361,6 +360,101 @@ function Background() {
     </>
   );
 }
+function HeroEvidence() {
+  const [step, setStep] = useState(1);
+  const stages = [
+    {
+      name: "Source",
+      title: "Find the unit price.",
+      text: "The bundled invoice lists item A-10 at ₹120.00. The reviewer can open the PDF excerpt behind that field.",
+    },
+    {
+      name: "Compare",
+      title: "A ₹20.00 difference.",
+      text: "The purchase order sets the unit price at ₹100.00. Comparing the two amounts flags the line for review.",
+    },
+    {
+      name: "Review",
+      title: "A person makes the call.",
+      text: "In the recorded sample, the reviewer saved a Hold decision alongside the invoice evidence.",
+    },
+  ];
+  const current = stages[step];
+  return (
+    <article className="trace" aria-label="Interactive InvoiceMatch sample">
+      <div className="trace-head">
+        <span>
+          <FileText size={15} /> InvoiceMatch
+        </span>
+        <small>Sample trace · A-10</small>
+      </div>
+      <svg
+        className="trace-drawing"
+        viewBox="0 0 460 162"
+        aria-label="Purchase order 100 rupees compared with an invoice for 120 rupees"
+        role="img"
+      >
+        <defs>
+          <pattern
+            id="grid"
+            width="18"
+            height="18"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M18 0H0V18"
+              fill="none"
+              stroke="currentColor"
+              opacity=".12"
+            />
+          </pattern>
+        </defs>
+        <rect width="460" height="162" fill="url(#grid)" />
+        <path className="wire" d="M144 85H197L212 70H255L270 85H315" />
+        <circle className="packet" cx="230" cy="70" r="5" />
+        {[
+          [30, "Order", "₹100.00"],
+          [302, "Invoice", "₹120.00"],
+        ].map(([x, label, value], i) => (
+          <g
+            key={label}
+            transform={`translate(${x},25)`}
+            className={step === 0 && i === 1 ? "lit" : ""}
+          >
+            <path className="paper" d="M0 6H96L119 29V107H0ZM96 6V29H119" />
+            <text x="12" y="45" className="sheet-label">
+              {label}
+            </text>
+            <text x="12" y="74" className="amount">
+              {value}
+            </text>
+            <path className="sheet-line" d="M12 88h66" />
+          </g>
+        ))}
+      </svg>
+      <div className="trace-controls" role="group" aria-label="Review stages">
+        {stages.map((stage, i) => (
+          <button
+            key={stage.name}
+            aria-pressed={i === step}
+            onClick={() => setStep(i)}
+          >
+            <small>0{i + 1}</small>
+            {stage.name}
+          </button>
+        ))}
+      </div>
+      <div className="trace-note" aria-live="polite">
+        <h2>{current.title}</h2>
+        <p>{current.text}</p>
+      </div>
+      <a className="trace-link" href={file("invoicematch.png")}>
+        Inspect recorded review <ArrowUpRight size={15} />
+      </a>
+    </article>
+  );
+}
+
 function App() {
   const reduced = useReducedMotion(),
     { scrollYProgress } = useScroll();
@@ -368,7 +462,8 @@ function App() {
     [menu, setMenu] = useState(false),
     [intro, setIntro] = useState(
       () =>
-        (!get("arrival-review-v3") || new URLSearchParams(location.search).get("intro") === "1") &&
+        (!get("arrival-blueprint-1") ||
+          new URLSearchParams(location.search).get("intro") === "1") &&
         !location.hash &&
         !matchMedia("(prefers-reduced-motion: reduce)").matches,
     );
@@ -381,16 +476,17 @@ function App() {
     if (!intro) return;
     const finish = () => {
       setIntro(false);
-      save("arrival-review-v3", "1");
+      save("arrival-blueprint-1", "1");
     };
     const timer = setTimeout(finish, 1600);
-    const skip = () => finish();
+    const skip = (event) => {
+      if (event.key === "Escape") finish();
+    };
     window.addEventListener("keydown", skip);
-    window.addEventListener("pointerdown", skip);
+
     return () => {
       clearTimeout(timer);
       window.removeEventListener("keydown", skip);
-      window.removeEventListener("pointerdown", skip);
     };
   }, [intro]);
   useEffect(() => {
@@ -408,8 +504,9 @@ function App() {
     return () => window.removeEventListener("pointermove", move);
   }, []);
   function switchTheme(e) {
-    const x = e.clientX || innerWidth / 2,
-      y = e.clientY || 36;
+    const bounds = e.currentTarget.getBoundingClientRect();
+    const x = e.detail ? e.clientX : bounds.left + bounds.width / 2;
+    const y = e.detail ? e.clientY : bounds.top + bounds.height / 2;
     const update = () => flushSync(() => setStudio(!studio));
     if (reduced || !document.startViewTransition) {
       update();
@@ -423,7 +520,10 @@ function App() {
             clipPath: [
               "circle(0px at " + x + "px " + y + "px)",
               "circle(" +
-                Math.hypot(innerWidth, innerHeight) +
+                Math.hypot(
+                  Math.max(x, innerWidth - x),
+                  Math.max(y, innerHeight - y),
+                ) +
                 "px at " +
                 x +
                 "px " +
@@ -432,8 +532,8 @@ function App() {
             ],
           },
           {
-            duration: 750,
-            easing: "cubic-bezier(.22,.8,.2,1)",
+            duration: 1080,
+            easing: "cubic-bezier(.55,.04,.22,1)",
             pseudoElement: "::view-transition-new(root)",
           },
         ),
@@ -451,14 +551,40 @@ function App() {
         {intro && (
           <motion.div
             className="entrance"
-            aria-hidden
-            exit={{ opacity: 0, scale: 1.025 }}
+            initial={{ clipPath: "inset(0 0 0% 0)" }}
+            exit={{ clipPath: "inset(0 0 100% 0)", y: -12 }}
             transition={{ duration: 0.85, ease: [0.45, 0, 0.25, 1] }}
           >
+            <button
+              className="skip-intro"
+              onClick={() => {
+                setIntro(false);
+                save("arrival-blueprint-1", "1");
+              }}
+            >
+              Skip intro <ArrowRight size={14} />
+            </button>
             <div className="arrival-signature">
-              <motion.div className="arrival-rule" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.05, ease: "easeOut" }}/>
-              <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .85, ease: [0.22,1,.36,1] }}>Renold Stephen <i>R.</i></motion.span>
-              <motion.small initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .45, duration: .6 }}>Applied AI engineering</motion.small>
+              <motion.div
+                className="arrival-rule"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 1.05, ease: "easeOut" }}
+              />
+              <motion.span
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+              >
+                Renold Stephen <i>R.</i>
+              </motion.span>
+              <motion.small
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.45, duration: 0.6 }}
+              >
+                Applied AI engineering
+              </motion.small>
             </div>
           </motion.div>
         )}
@@ -479,10 +605,12 @@ function App() {
           <button
             className="edition"
             onClick={switchTheme}
-            aria-label={"Switch to " + (studio ? "Afterglow" : "Living Studio")}
+            aria-label={
+              "Switch to " + (studio ? "Night Lab" : "Blueprint Monograph")
+            }
           >
             {studio ? <Moon /> : <Sun />}
-            <span>{studio ? "Living Studio" : "Afterglow"}</span>
+            <span>{studio ? "Blueprint Monograph" : "Night Lab"}</span>
           </button>
           <button
             className="hamb"
@@ -505,7 +633,7 @@ function App() {
               <motion.h1
                 initial={false}
                 animate={{ opacity: intro ? 0 : 1, y: intro ? 12 : 0 }}
-                transition={{ duration: 0.85, ease: [0.22,1,.36,1] }}
+                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
               >
                 I build AI you
                 <br />
@@ -525,7 +653,7 @@ function App() {
               </div>
             </div>
             <div className="artifact">
-              <Sculpture studio={studio} reduced={reduced} />
+              <HeroEvidence />
             </div>
           </div>
           <div className="wrap hero-foot">

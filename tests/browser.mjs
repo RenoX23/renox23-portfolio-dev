@@ -1,4 +1,4 @@
-﻿import { chromium, expect } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 const browser = await chromium.launch({
@@ -18,9 +18,11 @@ try {
     path: join(tmpdir(), "renold-night.jpg"),
     type: "jpeg",
   });
-  await page.getByRole("button", { name: "Switch to Living Studio" }).click();
+  await page
+    .getByRole("button", { name: "Switch to Blueprint Monograph" })
+    .click();
   await expect(page.locator("html")).toHaveAttribute("data-edition", "studio");
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(1150);
   await page.screenshot({
     path: join(tmpdir(), "renold-studio.jpg"),
     type: "jpeg",
@@ -32,6 +34,8 @@ try {
   await page.locator(".archive > details > summary").click();
   await page.getByRole("textbox", { name: "Search projects" }).fill("KubeIQ");
   await expect(page.locator(".archive .entry")).toHaveCount(1);
+  await page.getByRole("button", { name: /03\s*Review/ }).click();
+  await expect(page.locator(".trace-note")).toContainText("Hold decision");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-edition", "studio");
   await page.setViewportSize({ width: 375, height: 812 });
