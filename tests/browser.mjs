@@ -19,6 +19,12 @@ try {
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(8, 8, 11)");
   await expect(page.locator("body")).toHaveCSS("color", "rgb(243, 238, 228)");
   await expect(page.locator(".system-console .slab")).not.toHaveCount(0);
+  const initialStage = await page.locator(".shell-run samp").innerText();
+  await expect(page.locator(".shell-run samp")).not.toHaveText(initialStage);
+  await page.getByLabel("Workflow command").fill("retrieve");
+  await page.getByLabel("Workflow command").press("Enter");
+  await expect(page.locator(".command-line output")).toHaveText("Tracing retrieve");
+  await page.getByRole("button",{name:"Act",exact:true}).click();
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({
     path: join(tmpdir(), "renold-night-full.jpg"),
@@ -112,8 +118,11 @@ try {
   await page.getByRole("button", { name: "Close case study" }).click();
   await page.getByRole("button", {name:"Use Night Console"}).or(page.getByRole("button", {name:"Switch to Night Console"})).click();
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(8, 8, 11)");
-  await page.locator(".stack-selector").getByRole("button", {name:"Agent workflows & guardrails"}).click();
-  await expect(page.locator(".stack-detail")).toContainText("ResolveOps Agent");
+  await expect(page.locator(".capabilities article")).toHaveCount(6);
+  await page.getByRole("button",{name:/^Guardrails/}).click();
+  await expect(page.locator(".flagship")).toHaveCount(1);
+  await expect(page.locator(".flagship")).toContainText("ResolveOps Agent");
+  await expect(page.locator(".dataset-box details")).toHaveCount(5);
   await page.getByLabel("Reason for reaching out").selectOption("Project collaboration");
   await page.getByLabel("Your message").fill("Discuss an applied AI role");
   await expect(page.getByRole("button", {name:"Open email draft"})).toBeVisible();

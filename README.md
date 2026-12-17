@@ -8,7 +8,7 @@ Browse the project archive or filter the flagship systems by category or stack. 
 
 Run `npm ci` followed by `npm run dev` on Node 22.12+. Before release, run `npm test` and `npm run build`. For the browser checks, run `npm run preview -- --port 4183` and then `node tests/browser.mjs` with Edge installed. Set `PORTFOLIO_URL` to test a deployment.
 
-The skills workbench connects each capability to projects and tools. The contact composer opens a draft in the visitor's email app.
+The six capability cards cross-filter the flagship projects. The foundations panel links five synthetic benchmarks to their respective source directories. Night Console accepts route, retrieve, act and help at its workflow prompt. The contact composer opens a draft in the visitor's email app.
 
 The public content is in `src/content.json`. Benchmark values reflect the linked project reports. Research records distinguish journal publication, conference presentation, registered IP and completed research. Private intake lives in `context/`.
 

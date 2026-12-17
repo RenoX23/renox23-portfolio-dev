@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, useScroll, useVelocity, useTransform, useSpring, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Mail } from "lucide-react";
 
@@ -20,6 +20,15 @@ export function SystemConsole({studio, openProject}) {
   const [index,setIndex] = useState(2);
   const route = routes[index];
   const reduced = useReducedMotion();
+  const [command,setCommand] = useState("");
+  const [feedback,setFeedback] = useState("");
+  const [stage,setStage] = useState(0);
+  const [playing,setPlaying] = useState(true);
+  useEffect(()=>{
+    if (!playing || reduced) return;
+    const timer = setInterval(()=>setStage(value=>(value+1)%3),1150);
+    return ()=>clearInterval(timer);
+  },[playing,reduced]);
   return <article className="system-console" aria-label="Interactive AI systems architecture">
     <div className="instrument-head"><span>{studio ? "Architecture study" : "~/systems / trace"}</span><span>Workflow explorer</span></div>
     <svg viewBox="0 0 500 245" role="img" aria-label={route.layers.join(" to ")}>
@@ -31,7 +40,7 @@ export function SystemConsole({studio, openProject}) {
       {route.layers.map((label,i) => {
         const y = 143 - i*45;
         return <g key={label} transform={`translate(0 ${y})`}>
-          <g className={`slab slab-${i}`}>
+          <g className={`slab slab-${i} ${stage===i?"energized":""}`}>
             <path d="M65 0l110-43 108 43-108 44Z"/>
             <path className="edge" d="M65 0v12l110 44 108-44V0L175 44Z"/>
             {Array.from({length:9},(_,n)=><path key={n} className="etch" d={`M${78+n*10} ${-5-n*4}l96 38`}/>)}
@@ -43,9 +52,21 @@ export function SystemConsole({studio, openProject}) {
       </motion.g>
     </svg>
     <div className="trace-controls" role="group" aria-label="Explore a system workflow">
-      {routes.map((r,i)=><button key={r.name} onClick={()=>setIndex(i)} aria-pressed={index===i}>{r.name}</button>)}
+      {routes.map((r,i)=><button key={r.name} onClick={()=>{ setIndex(i); setStage(0); }} aria-pressed={index===i}>{r.name}</button>)}
     </div>
-    <div className="system-readout" key={index} aria-live="polite"><code>{route.code}</code><p>{route.note}</p>
+    {!studio && <form className="command-line" onSubmit={event=>{
+      event.preventDefault();
+      const input=command.trim().toLowerCase();
+      const next=routes.findIndex(candidate=>candidate.name.toLowerCase()===input);
+      if(next>=0){setIndex(next);setStage(0);setFeedback("Tracing "+routes[next].name.toLowerCase());}
+      else setFeedback(input==="help" ? "Commands: route, retrieve, act" : "Unknown command. Type help for available workflows.");
+      setCommand("");
+    }}>
+      <label htmlFor="shell-command">renold@lab:~$</label>
+      <input id="shell-command" autoComplete="off" spellCheck="false" aria-label="Workflow command" placeholder="route | retrieve | act" value={command} onChange={e=>setCommand(e.target.value)}/>
+      <button>Run</button>{feedback && <output>{feedback}</output>}
+    </form>}
+    <div className="system-readout" key={index} aria-live="polite"><div className="shell-run"><code>$ {route.code}</code><div><samp>→ {route.layers[stage]}</samp><button aria-label={playing && !reduced ? "Pause trace" : "Step trace"} onClick={()=>{if(playing && !reduced) setPlaying(false); else setStage(value=>(value+1)%3);}}>{playing && !reduced ? "Pause" : "Step →"}</button></div></div><p>{route.note}</p>
       <button onClick={()=>openProject(route.id)}>Inspect {["IssueLens","FinAudit-RAG","ResolveOps Agent"][index]} ↗</button>
     </div>
   </article>;
