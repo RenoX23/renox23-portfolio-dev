@@ -37,7 +37,7 @@ import {
 import "@fontsource-variable/newsreader/wght.css";
 import "@fontsource-variable/newsreader/wght-italic.css";
 import "@fontsource-variable/dm-sans";
-import { Comparator, ContactDesk } from "./Interface";
+import { SystemConsole, Atmosphere, ContactDesk } from "./Interface";
 import content from "./content.json";
 import "./design.css";
 
@@ -62,10 +62,10 @@ const projectIcons = [
 const skillGroups = [
   ["Application engineering", ["Python", "FastAPI", "React"]],
   ["Search & grounding", ["RAG", "BM25", "pgvector", "Reranking"]],
-  ["Evaluation", ["Model evaluation", "GPT-OSS"]],
-  ["Agents & state", ["LangGraph", "PostgreSQL"]],
+  ["Evaluation", ["Model evaluation", "GPT-OSS", "p95 latency", "Token cost"]],
+  ["Agent workflows & guardrails", ["LangGraph", "Guardrails", "Human approval", "PostgreSQL"]],
   ["Applied ML", ["TF-IDF", "scikit-learn", "LoRA"]],
-  ["Delivery", ["Docker"]],
+  ["Cloud & observability", ["Docker"]],
 ];
 const media = import.meta.glob(
   "../assets/{invoicematch.png,resolveops.webp,finaudit.png}",
@@ -429,7 +429,7 @@ function Archive() {
       <div className="wrap split">
         <div>
           <Heading label="Foundations">
-            Beyond the <i>flagships.</i>
+            Engineering foundations &amp; <i>open data.</i>
           </Heading>
           {items
             .filter((i) => supporting.test(i.name))
@@ -463,7 +463,7 @@ function Archive() {
           </details>
         </div>
         <div className="collection">
-          <h3>Open data collections</h3>
+          <h3>Open-source benchmarks</h3>
           <p>
             Generators and starter analyses for testing models and exploring
             data.
@@ -493,7 +493,7 @@ function Research() {
         </div>
         <div>
           <div className="case-nav compact" aria-label="Filter research">
-            {["", "Published", "Presented", "Registered IP"].map((s) => (
+            {["", "Published", "Publication pending", "Completed", "Registered IP"].map((s) => (
               <button
                 key={s}
                 aria-pressed={status === s}
@@ -519,11 +519,11 @@ function Skills({ selectSkill, openProject }) {
   const examples = projects.filter(p => tools.some(tool => p.stack.includes(tool)));
   const decisions = [
     "Build an API around the model so its inputs, outputs and failures can be inspected.",
-    "Retrieve the source passage, preserve its page number, and check whether it supports the answer.",
-    "Run the same cases through a baseline and a candidate before making a release decision.",
+    "Answer faithfulness and retrieval accuracy answer different questions. I check whether the retrieved passage is relevant, then whether it actually supports the response.",
+    "ResolveOps passed 32 of 36 synthetic cases with hosted inference. Its p95 API step took 732 ms versus 192 ms for rules. Estimated token cost was $0.00126 across 39 requests reporting usage.",
     "Keep the proposed action and the human approval in a recoverable workflow.",
     "Compare a simple text classifier with a fine-tuned model on the same validation split.",
-    "Package the service and its dependencies so another engineer can reproduce the run.",
+    "Package inference services with Docker. In KubeIQ, Prometheus supplies Kubernetes metrics for anomaly detection and runbook retrieval.",
   ];
   return <section id="skills" className="wrap block">
     <Heading label="Skills & technology">How I build <i>AI systems.</i></Heading>
@@ -534,6 +534,8 @@ function Skills({ selectSkill, openProject }) {
       <h3>{name}</h3><p>{decisions[selected]}</p><div className="tags">{tools.map(tool =>
         <button key={tool} onClick={()=>selectSkill(tool)}>{tool} <small>{projects.filter(p=>p.stack.includes(tool)).length}</small></button>)}</div>
       <h4>Applied in</h4>{examples.map(p=><button key={p.id} className="stack-case" onClick={()=>openProject(p)}>{p.name}<ArrowUpRight size={15}/></button>)}
+      {selected === 5 && <a className="stack-case" href="https://github.com/RenoX23/kubeiq-ops-agent">KubeIQ ? Kubernetes &amp; Prometheus <ArrowUpRight size={15}/></a>}
+      {selected === 4 && <a className="stack-case" href="https://github.com/RenoX23/saas-churn-early-warning-mlops">SaaS churn ? LightGBM &amp; SHAP <ArrowUpRight size={15}/></a>}
     </motion.article></div>
   </section>;
 }
@@ -543,14 +545,14 @@ function Experience() {
       <div className="wrap split">
         <div>
           <Heading label="Experience">
-            From research to <i>delivery.</i>
+            From cloud operations to <i>applied AI.</i>
           </Heading>
           <p>
             I bring cloud operations and software delivery experience to applied
             AI engineering.
           </p>
         </div>
-        <div>
+        <ol className="career-path">
           {[
             [
               "May–Jun 2026",
@@ -567,16 +569,16 @@ function Experience() {
               "IBM Cloud training",
               "Worked with IBM Kubernetes Service, CI/CD, Prometheus, and Grafana.",
             ],
-          ].map(([year, name, desc]) => (
-            <div className="timeline" key={name}>
+          ].reverse().map(([year, name, desc]) => (
+            <motion.li className="timeline" key={name} initial={{opacity:.55,x:-10}} whileInView={{opacity:1,x:0}} viewport={{once:true}}>
               <small>{year}</small>
               <div>
                 <h3>{name}</h3>
                 <p>{desc}</p>
               </div>
-            </div>
+            </motion.li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );
@@ -770,90 +772,6 @@ function Cursor({ reduced }) {
     />
   );
 }
-function HeroEvidence({ openProject, studio }) {
-  const [step, setStep] = useState(1);
-  const stages = [
-    {
-      name: "Source",
-      title: "Find the unit price.",
-      text: "The bundled invoice lists item A-10 at ₹120.00. The reviewer can open the PDF excerpt behind that field.",
-    },
-    {
-      name: "Compare",
-      title: "A ₹20.00 difference.",
-      text: "The purchase order sets the unit price at ₹100.00. Comparing the two amounts flags the line for review.",
-    },
-    {
-      name: "Review",
-      title: "A person makes the call.",
-      text: "In the recorded sample, the reviewer saved a Hold decision alongside the invoice evidence.",
-    },
-  ];
-  const current = stages[step];
-  return (
-    <article className="trace" aria-label="Interactive InvoiceMatch sample">
-      <div className="trace-head">
-        <span>
-          <FileText size={15} /> InvoiceMatch
-        </span>
-        <small>Sample trace · A-10</small>
-      </div>
-      {studio ? (
-        <svg className="desk-drawing" viewBox="0 0 460 190" role="img"
-          aria-label="Purchase order for 100 rupees and invoice for 120 rupees">
-          {[[30, 66, "Purchase order", "₹100.00"], [218, 44, "Invoice", "₹120.00"]].map(
-            ([x, y, label, amount], i) => (
-              <g key={label} transform={`translate(${x} ${y}) matrix(.97 -.18 .44 .84 0 0)`}>
-                <rect x="1" y="8" width="172" height="112" fill="#c5b79d" />
-                <rect width="172" height="112" fill={i ? "#fff9e9" : "#e8eedf"} stroke="#58705c" />
-                <text x="13" y="27" fill="#365443" fontSize="13">{label}</text>
-                <path d="M13 39H158 M13 92H87" stroke="#acb49d" />
-                <text x="13" y="75" fill="#163d30" fontSize="29">{amount}</text>
-              </g>
-            )
-          )}
-        </svg>
-      ) : (
-        <div className="terminal-output" aria-label="Recorded invoice comparison">
-          <Comparator step={step} />
-          <code><span aria-hidden="true">› </span>compare(order, invoice)</code>
-          <dl>
-            <div><dt>order.unit_price</dt><dd>₹100.00</dd></div>
-            <div><dt>invoice.unit_price</dt><dd>₹120.00</dd></div>
-            <div className="terminal-result"><dt>{["source", "difference", "review.decision"][step]}</dt>
-              <dd>{["Invoice PDF", "+₹20.00", "Hold"][step]}</dd></div>
-          </dl>
-        </div>
-      )}
-      <div className="trace-controls" role="group" aria-label="Review stages">
-        {stages.map((stage, i) => (
-          <button
-            key={stage.name}
-            aria-pressed={i === step}
-            onClick={() => setStep(i)}
-          >
-            <small>0{i + 1}</small>
-            {stage.name}
-          </button>
-        ))}
-      </div>
-      <div key={step} className="trace-note" aria-live="polite">
-        <h2>{current.title}</h2>
-        <p>{current.text}</p>
-      </div>
-      <a className="trace-link" href={file("invoicematch.png")}>
-        Inspect recorded review <ArrowUpRight size={15} />
-      </a>
-      <button
-        className="trace-link"
-        onClick={() => openProject(projects.find((p) => p.id === "invoice"))}
-      >
-        Explore the system <ArrowRight size={15} />
-      </button>
-    </article>
-  );
-}
-
 function App() {
   const reduced = useReducedMotion(),
     { scrollYProgress } = useScroll();
@@ -1055,6 +973,7 @@ function App() {
           </button>
         </div>
       </header>
+      <Atmosphere />
       <main id="home">
         <section className="hero">
           <div className="wrap hero-grid">
@@ -1068,15 +987,12 @@ function App() {
                 animate={{ opacity: intro ? 0 : 1, y: intro ? 12 : 0 }}
                 transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
               >
-                I build AI for
+                I build AI systems
                 <br />
-                decisions that
-                <br />
-                need <i>evidence.</i>
+                you can <i>put to work.</i>
               </motion.h1>
               <p>
-                I build tools that trace financial answers to the page, flag
-                invoice discrepancies, and test whether a model is ready to ship.
+                I build agents that use tools, retrieval systems that show their sources, and APIs that serve them. I test accuracy against a baseline and measure what each decision costs in time and tokens.
               </p>
               <div className="actions">
                 <a className="cta" href="#work">
@@ -1087,9 +1003,9 @@ function App() {
                 </a>
               </div>
             </div>
-            <div className="artifact">
-              <HeroEvidence openProject={openProject} studio={studio} />
-            </div>
+            <motion.div className="artifact" initial={false} animate={{ opacity: intro ? 0 : 1, y: intro ? 28 : 0 }} transition={{duration:1.1,ease:[.16,1,.3,1]}}>
+              <SystemConsole studio={studio} openProject={id => openProject(projects.find(p => p.id === id))} />
+            </motion.div>
           </div>
           <div className="wrap hero-foot">
             <span>

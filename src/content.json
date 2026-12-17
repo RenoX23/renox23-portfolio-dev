@@ -66,6 +66,10 @@
       "stack": [
         "Python",
         "LangGraph",
+        "Guardrails",
+        "Human approval",
+        "p95 latency",
+        "Token cost",
         "FastAPI",
         "PostgreSQL",
         "React",
@@ -315,7 +319,7 @@
             "https://www.scrs.in/conference/adcis2026/page/ADCIS_2026_Program_Schedule"
           ]
         ],
-        "status": "Presented"
+        "status": "Publication pending"
       },
       {
         "name": "SLA and carbon trade-offs in Kubernetes autoscaling",
@@ -327,21 +331,21 @@
             "https://www.scrs.in/conference/ICSISCET2026/page/ICSISCET_2026_Program_Schedule"
           ]
         ],
-        "status": "Presented"
+        "status": "Publication pending"
       },
       {
         "name": "Explainable log anomaly detection",
-        "summary": "Dissertation in progress",
-        "detail": "Investigating how an operator can interpret unusual behaviour in system logs.",
+        "summary": "Completed dissertation",
+        "detail": "Investigated how an operator can interpret unusual behaviour in system logs.",
         "links": [],
-        "status": "In progress"
+        "status": "Completed"
       },
       {
         "name": "Kafka–Spark failure prediction",
-        "summary": "Research draft",
+        "summary": "Completed research",
         "detail": "Fault-injection experiments examine which signals precede pipeline failure. Findings remain exploratory.",
         "links": [],
-        "status": "Draft"
+        "status": "Completed"
       },
       {
         "name": "Multimodal pill recognition",

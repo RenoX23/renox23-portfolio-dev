@@ -41,7 +41,7 @@ test("six unique, shareable AI case studies include architecture, qualified resu
 test("research status and public verification links stay distinct", () => {
   const research = model.chapters.Research;
   assert.ok(research.some((r) => r.status === "Published"));
-  assert.ok(research.some((r) => r.status === "Presented"));
+  assert.ok(research.some((r) => r.status === "Publication pending"));
   for (const items of Object.values(model.chapters)) {
     assert.equal(new Set(items.map((item) => item.name)).size, items.length);
     for (const item of items) {
