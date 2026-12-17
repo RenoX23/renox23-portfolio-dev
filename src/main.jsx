@@ -718,7 +718,7 @@ function Cursor({ reduced }) {
     />
   );
 }
-function HeroEvidence({ openProject }) {
+function HeroEvidence({ openProject, studio }) {
   const [step, setStep] = useState(1);
   const stages = [
     {
@@ -746,50 +746,32 @@ function HeroEvidence({ openProject }) {
         </span>
         <small>Sample trace · A-10</small>
       </div>
-      <svg
-        className="trace-drawing"
-        viewBox="0 0 460 162"
-        aria-label="Purchase order 100 rupees compared with an invoice for 120 rupees"
-        role="img"
-      >
-        <defs>
-          <pattern
-            id="grid"
-            width="18"
-            height="18"
-            patternUnits="userSpaceOnUse"
-          >
-            <path
-              d="M18 0H0V18"
-              fill="none"
-              stroke="currentColor"
-              opacity=".12"
-            />
-          </pattern>
-        </defs>
-        <rect width="460" height="162" fill="url(#grid)" />
-        <path className="wire" d="M144 85H197L212 70H255L270 85H315" />
-        <circle className="packet" cx="230" cy="70" r="5" />
-        {[
-          [30, "Order", "₹100.00"],
-          [302, "Invoice", "₹120.00"],
-        ].map(([x, label, value], i) => (
-          <g
-            key={label}
-            transform={`translate(${x},25)`}
-            className={step === 0 && i === 1 ? "lit" : ""}
-          >
-            <path className="paper" d="M0 6H96L119 29V107H0ZM96 6V29H119" />
-            <text x="12" y="45" className="sheet-label">
-              {label}
-            </text>
-            <text x="12" y="74" className="amount">
-              {value}
-            </text>
-            <path className="sheet-line" d="M12 88h66" />
-          </g>
-        ))}
-      </svg>
+      {studio ? (
+        <svg className="desk-drawing" viewBox="0 0 460 190" role="img"
+          aria-label="Purchase order for 100 rupees and invoice for 120 rupees">
+          {[[30, 66, "Purchase order", "₹100.00"], [218, 44, "Invoice", "₹120.00"]].map(
+            ([x, y, label, amount], i) => (
+              <g key={label} transform={`translate(${x} ${y}) matrix(.97 -.18 .44 .84 0 0)`}>
+                <rect x="1" y="8" width="172" height="112" fill="#c5b79d" />
+                <rect width="172" height="112" fill={i ? "#fff9e9" : "#e8eedf"} stroke="#58705c" />
+                <text x="13" y="27" fill="#365443" fontSize="13">{label}</text>
+                <path d="M13 39H158 M13 92H87" stroke="#acb49d" />
+                <text x="13" y="75" fill="#163d30" fontSize="29">{amount}</text>
+              </g>
+            )
+          )}
+        </svg>
+      ) : (
+        <div className="terminal-output" aria-label="Recorded invoice comparison">
+          <code><span aria-hidden="true">› </span>compare A-10</code>
+          <dl>
+            <div><dt>order.unit_price</dt><dd>₹100.00</dd></div>
+            <div><dt>invoice.unit_price</dt><dd>₹120.00</dd></div>
+            <div className="terminal-result"><dt>{["source", "difference", "review.decision"][step]}</dt>
+              <dd>{["Invoice PDF", "+₹20.00", "Hold"][step]}</dd></div>
+          </dl>
+        </div>
+      )}
       <div className="trace-controls" role="group" aria-label="Review stages">
         {stages.map((stage, i) => (
           <button
@@ -826,7 +808,7 @@ function App() {
     [menu, setMenu] = useState(false),
     [intro, setIntro] = useState(
       () =>
-        (!get("arrival-blueprint-1") ||
+        (!get("arrival-trace-1") ||
           new URLSearchParams(location.search).get("intro") === "1") &&
         !location.hash &&
         !new URLSearchParams(location.search).has("work") &&
@@ -881,9 +863,9 @@ function App() {
     if (!intro) return;
     const finish = () => {
       setIntro(false);
-      save("arrival-blueprint-1", "1");
+      save("arrival-trace-1", "1");
     };
-    const timer = setTimeout(finish, 1600);
+    const timer = setTimeout(finish, 1850);
     const skip = (event) => {
       if (event.key === "Escape") finish();
     };
@@ -923,7 +905,7 @@ function App() {
             ],
           },
           {
-            duration: 1080,
+            duration: 1380,
             easing: "cubic-bezier(.55,.04,.22,1)",
             pseudoElement: "::view-transition-new(root)",
           },
@@ -954,7 +936,7 @@ function App() {
               className="skip-intro"
               onClick={() => {
                 setIntro(false);
-                save("arrival-blueprint-1", "1");
+                save("arrival-trace-1", "1");
               }}
             >
               Skip intro <ArrowRight size={14} />
@@ -1001,11 +983,11 @@ function App() {
             className="edition"
             onClick={switchTheme}
             aria-label={
-              "Switch to " + (studio ? "Night Lab" : "Blueprint Monograph")
+              "Switch to " + (studio ? "Night Console" : "Paper Studio")
             }
           >
             {studio ? <Moon /> : <Sun />}
-            <span>{studio ? "Blueprint Monograph" : "Night Lab"}</span>
+            <span>{studio ? "Paper Studio" : "Night Console"}</span>
           </button>
           <EvidenceSearch openProject={openProject} />
           <button
@@ -1031,26 +1013,27 @@ function App() {
                 animate={{ opacity: intro ? 0 : 1, y: intro ? 12 : 0 }}
                 transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
               >
-                I build AI you
+                I build AI for
                 <br />
-                can <i>question.</i>
+                decisions that
+                <br />
+                need <i>evidence.</i>
               </motion.h1>
               <p>
-                I’m Renold Stephen R, an applied AI engineer in Bengaluru. I
-                build systems that cite their sources, get tested against
-                baselines, and give people control over consequential decisions.
+                I build tools that trace financial answers to the page, flag
+                invoice discrepancies, and test whether a model is ready to ship.
               </p>
               <div className="actions">
                 <a className="cta" href="#work">
                   Explore the work <ArrowDown size={17} />
                 </a>
-                <a href="https://github.com/RenoX23">
-                  GitHub <ArrowUpRight size={16} />
+                <a href="#contact">
+                  Get in touch <ArrowUpRight size={16} />
                 </a>
               </div>
             </div>
             <div className="artifact">
-              <HeroEvidence openProject={openProject} />
+              <HeroEvidence openProject={openProject} studio={studio} />
             </div>
           </div>
           <div className="wrap hero-foot">

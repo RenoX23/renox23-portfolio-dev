@@ -1,24 +1,24 @@
-﻿:root {
+ï»¿:root {
   color-scheme: dark;
   --bg: #08080b;
   --nav: #0e0e13;
   --panel: #131319;
   --ink: #f3eee4;
   --muted: #c2bbb0;
-  --metal: #f2a93c;
+  --metal: #ff8979;
   --line: #36363d;
-  --art: #29201b;
+  --art: #352025;
   --serif: "Newsreader Variable", Georgia, serif;
   --sans: "DM Sans Variable", Arial, sans-serif;
 }
 :root[data-edition="studio"] {
   color-scheme: light;
-  --bg: #f4efe4;
+  --bg: #f5eddb;
   --nav: #f7f2e8;
   --panel: #fbf8f0;
-  --ink: #17130d;
+  --ink: #193c30;
   --muted: #505e54;
-  --metal: #a4360c;
+  --metal: #245943;
   --line: #c6b9a0;
   --art: #eae2d1;
 }
@@ -800,36 +800,27 @@ footer {
     monospace;
   letter-spacing: 0.04em;
 }
-.trace-drawing {
+.desk-drawing {
   display: block;
   width: 100%;
-  color: var(--muted);
-  background: color-mix(in srgb, var(--panel), var(--art) 45%);
+  background: radial-gradient(ellipse at 55% 90%, #d8ccb1, transparent 65%), #efe7d4;
 }
-.paper {
-  fill: var(--panel);
-  stroke: var(--signal);
-  stroke-width: 1.3;
+.terminal-output {
+  padding: clamp(18px, 3vw, 36px);
+  font: 14px/1.65 ui-monospace, monospace;
+  background: linear-gradient(135deg, #261d21, #141316 75%);
 }
-.lit .paper {
-  stroke: var(--metal);
-  stroke-width: 2.5;
-}
-.wire,
-.sheet-line {
-  stroke: var(--signal);
-  fill: none;
-}
-.packet {
-  fill: var(--metal);
-}
-.amount {
-  font: 25px var(--serif);
-  fill: var(--ink);
-}
-.sheet-label {
-  fill: var(--muted);
-}
+.terminal-output code { color: var(--muted); }
+.terminal-output code span, .terminal-result { color: var(--metal); }
+.terminal-output dl { margin: 16px 0 0; }
+.terminal-output dl div { display: flex; justify-content: space-between; gap: 10px; }
+.terminal-output dd { margin: 0; }
+.terminal-result { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 8px; }
+.hero-copy h1 { font-size: clamp(55px, 6.8vw, 108px); line-height: .97; }
+:root:not([data-edition="studio"]) .hero .kicker,
+:root:not([data-edition="studio"]) .trace-head { font-family: ui-monospace, monospace; }
+:root:not([data-edition="studio"]) .trace { border-radius: 5px; --signal: var(--metal); background: var(--panel); }
+[data-edition="studio"] .hero-copy h1 { letter-spacing: -.055em; }
 .trace-controls {
   border-block: 1px solid var(--line);
 }

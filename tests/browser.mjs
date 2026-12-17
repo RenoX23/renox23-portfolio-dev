@@ -15,6 +15,7 @@ try {
   await page.goto(base + "?intro=1");
   await page.getByRole("button", { name: "Skip intro" }).click();
   await expect(page.locator(".entrance")).toHaveCount(0);
+  await expect(page.locator(".terminal-output")).toContainText("+₹20.00");
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({
     path: join(tmpdir(), "renold-night-full.jpg"),
@@ -22,10 +23,11 @@ try {
     fullPage: true,
   });
   await page
-    .getByRole("button", { name: "Switch to Blueprint Monograph" })
+    .getByRole("button", { name: "Switch to Paper Studio" })
     .click();
   await expect(page.locator("html")).toHaveAttribute("data-edition", "studio");
-  await page.waitForTimeout(1150);
+  await expect(page.getByRole("img", { name: /Purchase order for 100/ })).toBeVisible();
+  await page.waitForTimeout(1500);
   await page.screenshot({
     path: join(tmpdir(), "renold-blueprint-work.jpg"),
     type: "jpeg",

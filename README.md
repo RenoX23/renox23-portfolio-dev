@@ -2,7 +2,7 @@
 
 The portfolio opens with a recorded InvoiceMatch review and presents six systems across evaluation, document intelligence and agent workflows. Each case study includes the architecture, engineering decisions, recorded benchmark, limitations and source links. Open a shared case study with a URL such as `?work=evalgate`.
 
-Browse the project archive or filter the flagship systems by category or stack. Press Ctrl+K or Cmd+K to search the project evidence. Night Lab and Blueprint Monograph share the same content and respect reduced-motion preferences.
+Browse the project archive or filter the flagship systems by category or stack. Press Ctrl+K or Cmd+K to search the project evidence. Night Console presents the recorded price check as terminal output. Paper Studio presents the source documents as an isometric illustration. Both editions share the same case studies and respect reduced-motion preferences.
 
 Run `npm ci` followed by `npm run dev` on Node 22.12+. Before release, run `npm test` and `npm run build`. For the browser checks, run `npm run preview -- --port 4183` and then `node tests/browser.mjs` with Edge installed. Set `PORTFOLIO_URL` to test a deployment.
 
