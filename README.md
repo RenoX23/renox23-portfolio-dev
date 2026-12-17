@@ -8,6 +8,8 @@ Browse the project archive or filter the flagship systems by category or stack. 
 
 Run `npm ci` followed by `npm run dev` on Node 22.12+. Before release, run `npm test` and `npm run build`. For the browser checks, run `npm run preview -- --port 4183` and then `node tests/browser.mjs` with Edge installed. Set `PORTFOLIO_URL` to test a deployment.
 
+The Night Console instrument draws two price traces for the recorded comparison. The skills workbench connects each capability to projects and tools. The contact composer opens a draft in the visitor's email app.
+
 The public content is in `src/content.json`. Benchmark values reflect the linked project reports. Research records distinguish journal publication, conference presentation, registered IP and work in progress. Private intake lives in `context/`.
 
 The site uses React, Vite, Framer Motion, and native browser transitions. The current production build is published with `npx vercel --prod`. Automatic deployment requires connecting the GitHub integration to this repository.

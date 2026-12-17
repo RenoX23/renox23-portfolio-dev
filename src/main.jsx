@@ -37,6 +37,7 @@ import {
 import "@fontsource-variable/newsreader/wght.css";
 import "@fontsource-variable/newsreader/wght-italic.css";
 import "@fontsource-variable/dm-sans";
+import { Comparator, ContactDesk } from "./Interface";
 import content from "./content.json";
 import "./design.css";
 
@@ -132,6 +133,9 @@ function SystemFlow({ project }) {
 function Casebook({ skill, setSkill, category, setCategory, openProject }) {
   const track = useRef(null);
   const rail = useRef(null);
+  const distance = useMotionValue(0);
+  const glide = useSpring(distance, { stiffness: 240, damping: 33, restDelta: .05 });
+  useEffect(() => glide.on("change", value => { if (track.current) track.current.scrollLeft = value; }), [glide]);
   const [active, setActive] = useState(0);
   const categories = [...new Set(projects.map((p) => p.category))];
   const shown = projects.filter(
@@ -143,16 +147,18 @@ function Casebook({ skill, setSkill, category, setCategory, openProject }) {
   useEffect(() => {
     const container = rail.current;
     const strip = track.current;
-    const screen = matchMedia("(min-width: 1040px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)");
+    const screen = matchMedia("(min-width: 1040px) and (min-height: 630px) and (prefers-reduced-motion: no-preference)");
     function sync() {
       if (!screen.matches || shown.length < 2) {
+        distance.jump(0);
+        glide.jump(0);
         strip.scrollLeft = 0;
         setActive(0);
         return;
       }
       const offset = 84 - container.getBoundingClientRect().top;
       const progress = Math.min(1, Math.max(0, offset / ((shown.length - 1) * innerHeight * 0.62)));
-      strip.scrollLeft = progress * (strip.scrollWidth - strip.clientWidth);
+      distance.set(progress * (strip.scrollWidth - strip.clientWidth));
       setActive(Math.round(progress * (shown.length - 1)));
     }
     sync();
@@ -165,7 +171,7 @@ function Casebook({ skill, setSkill, category, setCategory, openProject }) {
       screen.removeEventListener("change", sync);
       window.removeEventListener("scroll", sync);
     };
-  }, [shown.length, category, skill]);
+  }, [shown.length, category, skill, distance, glide]);
   function jump(index, behavior = "smooth") {
     const top = scrollY + rail.current.getBoundingClientRect().top - 84;
     window.scrollTo({ top: top + index * innerHeight * 0.62, behavior });
@@ -507,34 +513,29 @@ function Research() {
     </section>
   );
 }
-function Skills({ selectSkill }) {
-  return (
-    <section id="skills" className="wrap block skill-section">
-      <Heading label="Capabilities">
-        From models to <i>operations.</i>
-      </Heading>
-      <p className="chapter-lead">
-        Pick a tool or technique to see where I used it.
-      </p>
-      <div className="skill-grid">
-        {skillGroups.map(([group, items]) => (
-          <article key={group}>
-            <h3>{group}</h3>
-            <div className="tags">
-              {items.map((skill) => (
-                <button key={skill} onClick={() => selectSkill(skill)}>
-                  {skill}{" "}
-                  <small>
-                    {projects.filter((p) => p.stack.includes(skill)).length}
-                  </small>
-                </button>
-              ))}
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
+function Skills({ selectSkill, openProject }) {
+  const [selected, setSelected] = useState(1);
+  const [name, tools] = skillGroups[selected];
+  const examples = projects.filter(p => tools.some(tool => p.stack.includes(tool)));
+  const decisions = [
+    "Build an API around the model so its inputs, outputs and failures can be inspected.",
+    "Retrieve the source passage, preserve its page number, and check whether it supports the answer.",
+    "Run the same cases through a baseline and a candidate before making a release decision.",
+    "Keep the proposed action and the human approval in a recoverable workflow.",
+    "Compare a simple text classifier with a fine-tuned model on the same validation split.",
+    "Package the service and its dependencies so another engineer can reproduce the run.",
+  ];
+  return <section id="skills" className="wrap block">
+    <Heading label="Skills & technology">How I build <i>AI systems.</i></Heading>
+    <div className="stack-workbench"><div className="stack-selector" aria-label="Choose a capability">
+      {skillGroups.map(([group], i) => <button key={group} aria-pressed={selected === i} onClick={()=>setSelected(i)}>
+        {group}<ArrowRight size={16}/></button>)}
+    </div><motion.article className="stack-detail" key={name} initial={{ opacity:.45, x:10 }} animate={{opacity:1,x:0}}>
+      <h3>{name}</h3><p>{decisions[selected]}</p><div className="tags">{tools.map(tool =>
+        <button key={tool} onClick={()=>selectSkill(tool)}>{tool} <small>{projects.filter(p=>p.stack.includes(tool)).length}</small></button>)}</div>
+      <h4>Applied in</h4>{examples.map(p=><button key={p.id} className="stack-case" onClick={()=>openProject(p)}>{p.name}<ArrowUpRight size={15}/></button>)}
+    </motion.article></div>
+  </section>;
 }
 function Experience() {
   return (
@@ -814,7 +815,8 @@ function HeroEvidence({ openProject, studio }) {
         </svg>
       ) : (
         <div className="terminal-output" aria-label="Recorded invoice comparison">
-          <code><span aria-hidden="true">› </span>compare A-10</code>
+          <Comparator step={step} />
+          <code><span aria-hidden="true">› </span>compare(order, invoice)</code>
           <dl>
             <div><dt>order.unit_price</dt><dd>₹100.00</dd></div>
             <div><dt>invoice.unit_price</dt><dd>₹120.00</dd></div>
@@ -835,7 +837,7 @@ function HeroEvidence({ openProject, studio }) {
           </button>
         ))}
       </div>
-      <div className="trace-note" aria-live="polite">
+      <div key={step} className="trace-note" aria-live="polite">
         <h2>{current.title}</h2>
         <p>{current.text}</p>
       </div>
@@ -855,11 +857,11 @@ function HeroEvidence({ openProject, studio }) {
 function App() {
   const reduced = useReducedMotion(),
     { scrollYProgress } = useScroll();
-  const [studio, setStudio] = useState(() => get("edition") === "studio"),
+  const [studio, setStudio] = useState(() => get("portfolio-world-v2") === "studio"),
     [menu, setMenu] = useState(false),
     [intro, setIntro] = useState(
       () =>
-        (!get("arrival-trace-1") ||
+        (!get("arrival-console-v2") ||
           new URLSearchParams(location.search).get("intro") === "1") &&
         !location.hash &&
         !new URLSearchParams(location.search).has("work") &&
@@ -908,15 +910,15 @@ function App() {
   }
   useEffect(() => {
     document.documentElement.dataset.edition = studio ? "studio" : "night";
-    save("edition", studio ? "studio" : "night");
+    save("portfolio-world-v2", studio ? "studio" : "night");
   }, [studio]);
   useEffect(() => {
     if (!intro) return;
     const finish = () => {
       setIntro(false);
-      save("arrival-trace-1", "1");
+      save("arrival-console-v2", "1");
     };
-    const timer = setTimeout(finish, 1850);
+    const timer = setTimeout(finish, 2250);
     const skip = (event) => {
       if (event.key === "Escape") finish();
     };
@@ -987,12 +989,14 @@ function App() {
               className="skip-intro"
               onClick={() => {
                 setIntro(false);
-                save("arrival-trace-1", "1");
+                save("arrival-console-v2", "1");
               }}
             >
               Skip intro <ArrowRight size={14} />
             </button>
             <div className="arrival-signature">
+              <div className="arrival-sweep" aria-hidden="true" />
+              <code className="boot-command">{studio ? "Paper Studio" : "> open renold.portfolio"}</code>
               <motion.div
                 className="arrival-rule"
                 initial={{ scaleX: 0 }}
@@ -1038,7 +1042,7 @@ function App() {
             }
           >
             {studio ? <Moon /> : <Sun />}
-            <span>{studio ? "Paper Studio" : "Night Console"}</span>
+            <span>{studio ? "Use Night Console" : "Use Paper Studio"}</span>
           </button>
           <EvidenceSearch openProject={openProject} />
           <button
@@ -1105,15 +1109,16 @@ function App() {
         />
         <Research />
         <Archive />
-        <Skills selectSkill={selectSkill} />
+        <Skills selectSkill={selectSkill} openProject={openProject} />
         <Experience />
         <Education />
       </main>
       <footer id="contact">
         <div className="wrap">
-          <Heading label="Contact">
-            Let’s work <i>together.</i>
+          <div className="contact-layout"><div><Heading label="Contact · Bengaluru">
+            Have a role <i>in mind?</i>
           </Heading>
+          <p className="contact-pitch">I’m looking for applied AI engineering opportunities. Tell me what your team is building.</p>
           <a className="email" href="mailto:renoldstephen23@gmail.com">
             <Mail />
             renoldstephen23@gmail.com <ArrowUpRight />
@@ -1136,6 +1141,7 @@ function App() {
               ["Back to top", "#home"],
             ]}
           />
+          </div><ContactDesk /></div>
           {!reduced && (
             <button
               className="replay"

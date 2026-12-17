@@ -16,6 +16,9 @@ try {
   await page.getByRole("button", { name: "Skip intro" }).click();
   await expect(page.locator(".entrance")).toHaveCount(0);
   await expect(page.locator(".terminal-output")).toContainText("+₹20.00");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(8, 8, 11)");
+  await expect(page.locator("body")).toHaveCSS("color", "rgb(243, 238, 228)");
+  await expect(page.locator(".comparator path")).not.toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({
     path: join(tmpdir(), "renold-night-full.jpg"),
@@ -27,6 +30,7 @@ try {
     .click();
   await expect(page.locator("html")).toHaveAttribute("data-edition", "studio");
   await expect(page.getByRole("img", { name: /Purchase order for 100/ })).toBeVisible();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(245, 237, 219)");
   await page.waitForTimeout(1500);
   await page.screenshot({
     path: join(tmpdir(), "renold-blueprint-work.jpg"),
@@ -101,6 +105,13 @@ try {
     ),
   ).toBe(true);
   await page.getByRole("button", { name: "Close case study" }).click();
+  await page.getByRole("button", {name:"Use Night Console"}).or(page.getByRole("button", {name:"Switch to Night Console"})).click();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(8, 8, 11)");
+  await page.locator(".stack-selector").getByRole("button", {name:"Agents & state"}).click();
+  await expect(page.locator(".stack-detail")).toContainText("ResolveOps Agent");
+  await page.getByLabel("Reason for reaching out").selectOption("Project collaboration");
+  await page.getByLabel("Your message").fill("Discuss an applied AI role");
+  await expect(page.getByRole("button", {name:"Open email draft"})).toBeVisible();
   expect(errors).toEqual([]);
   console.log(
     "Passed intro, editions, trace, all six projects, case study URL and focus, filters, recorded threshold, research, education, and reduced-motion mobile layout.",

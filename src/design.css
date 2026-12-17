@@ -1,4 +1,4 @@
-ï»¿:root {
+:root {
   color-scheme: dark;
   --bg: #08080b;
   --nav: #0e0e13;
@@ -1326,7 +1326,7 @@ body:has(.project-drawer[open]) {
 }
 
 .project-index { display: none; }
-@media (min-width: 1040px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 1040px) and (min-height: 630px) and (prefers-reduced-motion: no-preference) {
   .sequence { margin-top: 24px; display: flow-root; }
   .sequence .showcase-window { position: sticky; top: 84px; }
   /* Give the sticky element a containing track with real layout height. */
@@ -1348,4 +1348,74 @@ body:has(.project-drawer[open]) {
   .project-index button, .project-index a { padding: 5px 7px; font-size: 13px; }
   .project-index button[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -2px var(--metal); }
   .project-index a { display: inline-flex; gap: 4px; align-items: center; margin-left: auto; }
+}
+
+/* Instruments share their layout across both editions; each world owns its materials. */
+:root { --mono: ui-monospace, Consolas, monospace; --signal: #91d9bd; }
+:root[data-edition="studio"] { --signal: #34624c; }
+html { background: var(--bg); }
+[data-edition="night"] .hero {
+  background: radial-gradient(ellipse at 85% 47%, #252323, transparent 54%), #090c0d;
+}
+[data-edition="night"] .hero::before {
+  background-image: linear-gradient(#899c9920 1px,transparent 1px), linear-gradient(90deg,#899c9920 1px,transparent 1px);
+  background-size: 48px 48px;
+}
+[data-edition="night"] :is(.kicker,.edition,.meta,.hero-foot,.project-index button,.trace-link,.case-open,.stack-selector,.contact-desk label) {
+  font-family: var(--mono);
+}
+[data-edition="night"] .hero-copy h1 { font-family:var(--sans); font-weight:460; letter-spacing:-.075em; }
+[data-edition="night"] .hero-copy h1 i { font-family:var(--serif); }
+[data-edition="night"] .cta { background:var(--metal); color:#1a1110; border-radius:4px; }
+[data-edition="night"] .trace { width:min(100%,550px); border-color:#59615b; box-shadow:0 22px 60px #0008; }
+[data-edition="night"] .trace-head { background:#1c2221; color:#bae3cc; }
+.terminal-output { padding:0; background:#0e1414; }
+.terminal-output code { display:block; padding:12px 20px 0; color:#a7dcbd; }
+.terminal-output dl { padding:0 20px 14px; margin-top:5px; font-size:12px; }
+.comparator { display:block; width:100%; background:radial-gradient(ellipse at center,#1e3730,#0b1515 72%); }
+.comparator text { fill:#c8d9cc; font:10px var(--mono); letter-spacing:1.5px; }
+[data-edition="night"] .trace-note h2 { font-family:var(--sans); font-weight:450; letter-spacing:-.045em; }
+.artifact { padding-block:28px; }
+.hero-grid { column-gap:clamp(24px,4vw,70px); }
+.boot-command { font:13px var(--mono); color:var(--metal); letter-spacing:.08em; }
+.arrival-sweep { position:absolute; inset:0; pointer-events:none; z-index:-1; }
+.arrival-signature { isolation:isolate; }
+.entrance { background-color:var(--bg); overflow:hidden; }
+.arrival-sweep::before { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 9vw,var(--line) calc(9vw + 1px)); mask-image:linear-gradient(transparent,#0009,transparent); }
+.stack-workbench,.contact-layout { display:grid; grid-template-columns:minmax(210px,.8fr) minmax(0,1.2fr); gap:clamp(20px,5vw,80px); align-items:start; }
+.stack-workbench { border-block:1px solid var(--line); margin-top:32px; padding-block:18px; }
+.stack-selector { display:grid; }
+.stack-selector button,.stack-case { display:flex; justify-content:space-between; align-items:center; padding:15px 10px; border-bottom:1px solid var(--line); text-align:left; }
+.stack-selector button[aria-pressed="true"] { background:var(--art); color:var(--metal); box-shadow:inset 3px 0 var(--metal); }
+.stack-detail { padding:clamp(16px,3vw,32px); background:var(--panel); }
+.stack-detail h3 { font-size:clamp(30px,4vw,52px); line-height:1.1; }
+.stack-detail p,.contact-pitch { max-width:50ch; margin:12px 0 20px; color:var(--muted); }
+.stack-detail .tags button { border:1px solid var(--line); padding:5px 9px; color:var(--signal); }
+.stack-detail h4 { margin:20px 0 0; font:12px var(--mono); color:var(--muted); }
+.stack-case { width:100%; padding:9px 0; }
+.contact-layout { grid-template-columns:1.1fr 1fr; }
+.contact-desk { display:grid; gap:18px; padding:clamp(18px,3vw,38px); border:1px solid var(--line); background:var(--panel); text-align:left; }
+.contact-desk label { display:grid; gap:7px; color:var(--muted); font-size:13px; }
+.contact-desk :is(select,textarea) { border:1px solid var(--line); background:var(--bg); color:var(--ink); padding:12px; width:100%; font:15px var(--sans); resize:vertical; }
+.draft-button { background:var(--metal); color:var(--bg); padding:14px; display:flex; gap:12px; align-items:center; justify-content:center; }
+.contact-layout .email { font-size:clamp(16px,2vw,26px); }
+[data-edition="studio"] .contact-desk { box-shadow:6px 7px 0 #dfd4bb; }
+.flagship:nth-child(3n + 2) .project-plate { background:#153d31; color:#f7e6bd; }
+.flagship:nth-child(3n) .project-plate { background:#661f32; color:#ffecaf; }
+@media (prefers-reduced-motion:no-preference) {
+  .arrival-sweep { animation:aperture 2.2s cubic-bezier(.2,.75,.26,1) both; }
+  @keyframes aperture { from { transform:scaleX(.02); opacity:0; } to { transform:scaleX(1); opacity:1; } }
+  .arrival-rule { width:min(380px,65vw); transform-origin:left; }
+  .trace-note { animation:note-in .42s ease-out; }
+  @keyframes note-in { from { opacity:.25; transform:translateY(6px); } }
+  .hero::after { animation:field-drift 10s ease-in-out infinite alternate; }
+  @keyframes field-drift { from { transform:translate(-6%,-4%); opacity:.15; } to { transform:translate(4%,6%); opacity:.74; } }
+  .boot-command::after,.terminal-output code::after { content:""; display:inline-block; margin-left:5px; width:.6em; height:1em; vertical-align:-.12em; background:currentColor; animation:caret 1.2s steps(2,end) infinite; }
+  @keyframes caret { 55%,100% { opacity:0; } }
+}
+@media(max-width:760px) {
+  .stack-workbench,.contact-layout { grid-template-columns:1fr; }
+  .stack-selector { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .stack-selector button { font-size:13px; }
+  .artifact { height:auto; }
 }
