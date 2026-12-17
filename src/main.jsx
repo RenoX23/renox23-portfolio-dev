@@ -60,12 +60,12 @@ const projectIcons = [
   Layers,
 ];
 const skillGroups = [
-  ["Application engineering", ["Python", "FastAPI", "React"]],
-  ["Search & grounding", ["RAG", "BM25", "pgvector", "Reranking"]],
-  ["Evaluation", ["Model evaluation", "GPT-OSS", "p95 latency", "Token cost"]],
-  ["Agent workflows & guardrails", ["LangGraph", "Guardrails", "Human approval", "PostgreSQL"]],
-  ["Applied ML", ["TF-IDF", "scikit-learn", "LoRA"]],
-  ["Cloud & observability", ["Docker"]],
+  ["LLM systems & guardrails", "Orchestration & control", ["LangGraph","GPT-OSS","Guardrails","Human approval"]],
+  ["Retrieval & evaluations", "Grounding & verification", ["RAG","Hybrid retrieval","BM25","Reranking","pgvector","Citations & abstention","Model evaluation","Exact-match accuracy"]],
+  ["ML & statistical modeling", "Classification & experimentation", ["scikit-learn","TF-IDF","LoRA"]],
+  ["Backend & serving", "APIs & inference", ["Python","FastAPI","PostgreSQL","p95 latency","Token cost"]],
+  ["Cloud & observability", "Deployment & telemetry", ["Docker"]],
+  ["Frontend & data UI", "Interfaces & visualization", ["React"]],
 ];
 const media = import.meta.glob(
   "../assets/{invoicematch.png,resolveops.webp,finaudit.png}",
@@ -426,16 +426,11 @@ function Archive() {
   const supporting = /payment risk|saas churn|datalens|kubeiq/i;
   return (
     <section id="foundations" className="about block">
-      <div className="wrap split">
-        <div>
-          <Heading label="Foundations">
-            Engineering foundations &amp; <i>open data.</i>
-          </Heading>
-          {items
-            .filter((i) => supporting.test(i.name))
-            .map((i) => (
-              <Entry key={i.name} item={i} />
-            ))}
+      <div className="wrap"><Heading label="Foundations">Engineering foundations &amp; <i>open data.</i></Heading>
+      <div className="foundation-layout"><div>
+          {items.filter(i=>supporting.test(i.name)).map(i=><article className="foundation-row" key={i.name}>
+            <h3><a href={i.links[0][1]}>{i.name} ↗</a></h3><p>{i.detail}</p>
+          </article>)}
           <details className="archive">
             <summary>
               <FolderGit2 size={18} /> More projects <ChevronDown size={16} />
@@ -462,17 +457,12 @@ function Archive() {
               ))}
           </details>
         </div>
-        <div className="collection">
-          <h3>Open-source benchmarks</h3>
-          <p>
-            Generators and starter analyses for testing models and exploring
-            data.
-          </p>
-          {content.chapters.Datasets.map((i) => (
-            <Entry key={i.name} item={i} />
-          ))}
-        </div>
-      </div>
+        <aside className="dataset-box"><Database size={22}/><h3>Open-source benchmarks &amp; dataset suite</h3>
+          <p>Five synthetic datasets with reproducible generators and starter evaluations.</p>
+          {content.chapters.Datasets.map(i=><details key={i.name}><summary><strong>{i.name}</strong><small>{i.summary}</small></summary>
+            <p>{i.detail}</p><Links items={i.links}/></details>)}
+          <a href="https://github.com/RenoX23/kaggle-datasets">Explore benchmark suite ↗</a>
+        </aside></div></div>
     </section>
   );
 }
@@ -513,31 +503,28 @@ function Research() {
     </section>
   );
 }
-function Skills({ selectSkill, openProject }) {
-  const [selected, setSelected] = useState(1);
-  const [name, tools] = skillGroups[selected];
-  const examples = projects.filter(p => tools.some(tool => p.stack.includes(tool)));
-  const decisions = [
-    "Build an API around the model so its inputs, outputs and failures can be inspected.",
-    "Answer faithfulness and retrieval accuracy answer different questions. I check whether the retrieved passage is relevant, then whether it actually supports the response.",
-    "ResolveOps passed 32 of 36 synthetic cases with hosted inference. Its p95 API step took 732 ms versus 192 ms for rules. Estimated token cost was $0.00126 across 39 requests reporting usage.",
-    "Keep the proposed action and the human approval in a recoverable workflow.",
-    "Compare a simple text classifier with a fine-tuned model on the same validation split.",
-    "Package inference services with Docker. In KubeIQ, Prometheus supplies Kubernetes metrics for anomaly detection and runbook retrieval.",
+function Skills({ selectSkill }) {
+  const notes = [
+    "Check policy and require approval before writing to a ledger.",
+    "Inspect answer faithfulness against cited passages and score retrieval separately.",
+    "Compare a fine-tuned classifier with rules and a lexical baseline.",
+    "ResolveOps hosted inference passed 32/36 synthetic cases at 732 ms p95 per API step. Estimated token cost was $0.00126 across 39 requests reporting usage.",
+    "Monitor Kubernetes workloads with Prometheus and retrieve the matching runbook.",
+    "Expose model decisions, comparisons and review actions in an inspectable interface.",
+  ];
+  const supporting = [
+    null,null,["LightGBM · SHAP","https://github.com/RenoX23/saas-churn-early-warning-mlops"],null,
+    ["Kubernetes · Prometheus","https://github.com/RenoX23/kubeiq-ops-agent"],
+    ["Evaluation dashboard","https://github.com/RenoX23/EvalGate-SLM"],
   ];
   return <section id="skills" className="wrap block">
-    <Heading label="Skills & technology">How I build <i>AI systems.</i></Heading>
-    <div className="stack-workbench"><div className="stack-selector" aria-label="Choose a capability">
-      {skillGroups.map(([group], i) => <button key={group} aria-pressed={selected === i} onClick={()=>setSelected(i)}>
-        {group}<ArrowRight size={16}/></button>)}
-    </div><motion.article className="stack-detail" key={name} initial={{ opacity:.45, x:10 }} animate={{opacity:1,x:0}}>
-      <h3>{name}</h3><p>{decisions[selected]}</p><div className="tags">{tools.map(tool =>
-        <button key={tool} onClick={()=>selectSkill(tool)}>{tool} <small>{projects.filter(p=>p.stack.includes(tool)).length}</small></button>)}</div>
-      <h4>Applied in</h4>{examples.map(p=><button key={p.id} className="stack-case" onClick={()=>openProject(p)}>{p.name}<ArrowUpRight size={15}/></button>)}
-      {selected === 5 && <a className="stack-case" href="https://github.com/RenoX23/kubeiq-ops-agent">KubeIQ ? Kubernetes &amp; Prometheus <ArrowUpRight size={15}/></a>}
-      {selected === 4 && <a className="stack-case" href="https://github.com/RenoX23/saas-churn-early-warning-mlops">SaaS churn ? LightGBM &amp; SHAP <ArrowUpRight size={15}/></a>}
-    </motion.article></div>
-  </section>;
+    <Heading label="Skills & technology">Capabilities behind the <i>systems.</i></Heading>
+    <p className="chapter-lead">Choose a technology to inspect the projects that use it.</p>
+    <div className="capabilities">{skillGroups.map(([name,subtitle,tools],i)=>
+      <article key={name}><header><span aria-hidden="true">{["A1","A2","B1","B2","C1","C2"][i]}</span><div><h3>{name}</h3><small>{subtitle}</small></div></header>
+        <div className="cap-tools">{tools.map(tool=><button key={tool} onClick={()=>selectSkill(tool)}>{tool} <b>{projects.filter(p=>p.stack.includes(tool)).length}</b></button>)}</div>
+        <p>{notes[i]}</p>{supporting[i] && <a href={supporting[i][1]}>{supporting[i][0]} ↗</a>}
+      </article>)}</div></section>;
 }
 function Experience() {
   return (

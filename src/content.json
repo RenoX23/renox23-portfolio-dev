@@ -6,7 +6,7 @@
       "category": "Evaluation",
       "pitch": "Know what changed before a model ships.",
       "intro": "Compare support-triage prompts on fixed cases and apply a release policy to recorded outputs.",
-      "stack": ["Python", "FastAPI", "React", "GPT-OSS", "Model evaluation"],
+      "stack": ["Python", "FastAPI", "React", "GPT-OSS", "Model evaluation", "Exact-match accuracy"],
       "flow": ["Synthetic cases", "Score outputs", "Release gate"],
       "metric": "Joint exact match",
       "values": [
@@ -34,7 +34,7 @@
       "category": "Retrieval & documents",
       "pitch": "Give every answer a page to stand on.",
       "intro": "Ask questions about financial documents, verify the cited page, and inspect the calculation behind an answer.",
-      "stack": ["Python", "FastAPI", "PostgreSQL", "pgvector", "RAG"],
+      "stack": ["Python", "FastAPI", "PostgreSQL", "pgvector", "RAG", "Citations & abstention"],
       "flow": ["PDF pages", "Retrieve + compute", "Cite or abstain"],
       "metric": "Correct calculations",
       "values": [
@@ -103,7 +103,7 @@
       "category": "Retrieval & documents",
       "pitch": "Find the clause before interpreting it.",
       "intro": "Search official RBI and SEBI documents with page-level citations across a pinned collection.",
-      "stack": ["Python", "FastAPI", "BM25", "RAG", "Reranking", "Docker"],
+      "stack": ["Python", "FastAPI", "BM25", "RAG", "Reranking", "Hybrid retrieval", "Docker"],
       "flow": ["Official PDFs", "Hybrid retrieval", "Page citations"],
       "metric": "NBFC passage Hit@3",
       "values": [
@@ -357,34 +357,59 @@
     ],
     "Datasets": [
       {
-        "name": "RAG citations",
-        "summary": "Trace generated answers to evidence.",
-        "detail": "Explore the collection source, generation code and example analyses.",
-        "links": [["GitHub ↗", "https://github.com/RenoX23/kaggle-datasets"]]
+        "name": "Enterprise RAG Citation Benchmark",
+        "summary": "1,840 chunks · 1,120 queries",
+        "detail": "Character-level citation spans support evaluation of answer grounding.",
+        "links": [
+          [
+            "Source & baseline",
+            "https://github.com/RenoX23/kaggle-datasets/tree/main/01-enterprise-rag-citation-benchmark"
+          ]
+        ]
       },
       {
-        "name": "Pricing elasticity",
-        "summary": "Explore relationships between price and demand.",
-        "detail": "Explore the collection source, generation code and example analyses.",
-        "links": [["GitHub ↗", "https://github.com/RenoX23/kaggle-datasets"]]
+        "name": "Causal Pricing & Discount Elasticity",
+        "summary": "90k panel observations",
+        "detail": "Instrumental-variable and two-stage least-squares baselines explore confounding in discount estimates.",
+        "links": [
+          [
+            "Source & baseline",
+            "https://github.com/RenoX23/kaggle-datasets/tree/main/02-causal-pricing-discount-elasticity"
+          ]
+        ]
       },
       {
-        "name": "SaaS telemetry",
-        "summary": "Study changes in usage patterns over time.",
-        "detail": "Explore the collection source, generation code and example analyses.",
-        "links": [["GitHub ↗", "https://github.com/RenoX23/kaggle-datasets"]]
+        "name": "SaaS Survival & Concept Drift",
+        "summary": "1,200 accounts · 365 days",
+        "detail": "Compare churn and telemetry around the day-180 redesign and day-270 pricing shift.",
+        "links": [
+          [
+            "Source & baseline",
+            "https://github.com/RenoX23/kaggle-datasets/tree/main/03-saas-customer-telemetry-survival-drift"
+          ]
+        ]
       },
       {
-        "name": "AML transaction graphs",
-        "summary": "Explore patterns across connected transactions.",
-        "detail": "Explore the collection source, generation code and example analyses.",
-        "links": [["GitHub ↗", "https://github.com/RenoX23/kaggle-datasets"]]
+        "name": "FinTech AML Transaction Graph",
+        "summary": "45,000 transactions",
+        "detail": "Evaluate graph detection against labeled cyclic layering and smurfing patterns.",
+        "links": [
+          [
+            "Source & baseline",
+            "https://github.com/RenoX23/kaggle-datasets/tree/main/04-fintech-aml-transaction-graph"
+          ]
+        ]
       },
       {
-        "name": "E-commerce entity resolution",
-        "summary": "Compare records that may describe the same item.",
-        "detail": "Explore the collection source, generation code and example analyses.",
-        "links": [["GitHub ↗", "https://github.com/RenoX23/kaggle-datasets"]]
+        "name": "Multimodal Spec Conflict Pairs",
+        "summary": "10,000 catalog pairs",
+        "detail": "Test entity matching against hard negatives with conflicting storage, colour and generation.",
+        "links": [
+          [
+            "Source & baseline",
+            "https://github.com/RenoX23/kaggle-datasets/tree/main/05-multimodal-ecommerce-spec-conflict"
+          ]
+        ]
       }
     ],
     "Behind the work": [
