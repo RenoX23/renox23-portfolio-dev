@@ -38,6 +38,8 @@ try {
   const resolve = page.getByRole("button", {
     name: "Architecture and evaluation for ResolveOps Agent",
   });
+  await page.locator(".project-index").getByRole("button", { name: "ResolveOps Agent" }).click();
+  await expect(page.locator(".project-index button[aria-pressed=true]")).toHaveText("ResolveOps Agent");
   await resolve.click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("dialog").getByText("32/36")).toBeVisible();
@@ -56,6 +58,8 @@ try {
   await page.getByRole("button", { name: /^RAG\s+\d/ }).click();
   await expect(page.locator(".flagship")).toHaveCount(2);
   await page.getByRole("button", { name: "Stack: RAG" }).click();
+  await page.locator(".project-index").getByRole("button", { name: "EvalGate-SLM" }).click();
+  await expect(page.locator(".project-index button[aria-pressed=true]")).toHaveText("EvalGate-SLM");
   await page
     .getByRole("button", {
       name: "Architecture and evaluation for EvalGate-SLM",

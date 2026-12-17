@@ -869,23 +869,6 @@ footer {
     min-height: 118px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .packet {
-    animation: sample-signal 3.4s ease-in-out 2;
-  }
-  @keyframes sample-signal {
-    0%,
-    100% {
-      opacity: 0.35;
-      transform: translateX(-14px);
-    }
-    55% {
-      opacity: 1;
-      transform: translateX(14px);
-    }
-  }
-}
-
 /* A fast project scan, with architecture and results one action away. */
 .chapter-lead {
   max-width: 65ch;
@@ -1340,4 +1323,29 @@ body:has(.project-drawer[open]) {
   .hamb {
     padding-inline: 8px;
   }
+}
+
+.project-index { display: none; }
+@media (min-width: 1040px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
+  .sequence { margin-top: 24px; display: flow-root; }
+  .sequence .showcase-window { position: sticky; top: 84px; }
+  /* Give the sticky element a containing track with real layout height. */
+  .sequence::after { content: ""; display: block; height: var(--travel); }
+  .sequence .flagships { display: flex; overflow: hidden; margin-top: 12px; }
+  .sequence .flagship { flex: 0 0 100%; display: grid; grid-template-columns: 32% 1fr; }
+  .sequence .project-plate {
+    flex-direction: column; justify-content: center; align-items: flex-start;
+    gap: 26px; padding: 9%; border: 0; border-right: 1px solid var(--line);
+    background: radial-gradient(ellipse at 15% 85%, var(--art), transparent), var(--bg);
+  }
+  .sequence .project-plate > svg { width: 70px; height: 70px; stroke-width: 1; }
+  .sequence .system-flow { flex-direction: column; align-items: start; }
+  .sequence .system-flow li svg { transform: rotate(90deg); }
+  .sequence .project-index {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
+    color: var(--muted); background: var(--bg); padding: 8px 0;
+  }
+  .project-index button, .project-index a { padding: 5px 7px; font-size: 13px; }
+  .project-index button[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -2px var(--metal); }
+  .project-index a { display: inline-flex; gap: 4px; align-items: center; margin-left: auto; }
 }

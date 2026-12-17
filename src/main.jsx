@@ -42,10 +42,10 @@ import "./design.css";
 
 const nav = [
   ["Work", "work"],
+  ["Research", "research"],
   ["Foundations", "foundations"],
   ["Skills", "skills"],
   ["Experience", "experience"],
-  ["Research", "research"],
   ["Education", "education"],
   ["Contact", "contact"],
 ];
@@ -130,12 +130,46 @@ function SystemFlow({ project }) {
 }
 
 function Casebook({ skill, setSkill, category, setCategory, openProject }) {
+  const track = useRef(null);
+  const rail = useRef(null);
+  const [active, setActive] = useState(0);
   const categories = [...new Set(projects.map((p) => p.category))];
   const shown = projects.filter(
     (p) =>
       (!category || p.category === category) &&
       (!skill || p.stack.includes(skill)),
   );
+  // The sticky window follows document scroll. Native wheel and touch events stay free.
+  useEffect(() => {
+    const container = rail.current;
+    const strip = track.current;
+    const screen = matchMedia("(min-width: 1040px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)");
+    function sync() {
+      if (!screen.matches || shown.length < 2) {
+        strip.scrollLeft = 0;
+        setActive(0);
+        return;
+      }
+      const offset = 84 - container.getBoundingClientRect().top;
+      const progress = Math.min(1, Math.max(0, offset / ((shown.length - 1) * innerHeight * 0.62)));
+      strip.scrollLeft = progress * (strip.scrollWidth - strip.clientWidth);
+      setActive(Math.round(progress * (shown.length - 1)));
+    }
+    sync();
+    const resize = new ResizeObserver(sync);
+    resize.observe(strip);
+    screen.addEventListener("change", sync);
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => {
+      resize.disconnect();
+      screen.removeEventListener("change", sync);
+      window.removeEventListener("scroll", sync);
+    };
+  }, [shown.length, category, skill]);
+  function jump(index, behavior = "smooth") {
+    const top = scrollY + rail.current.getBoundingClientRect().top - 84;
+    window.scrollTo({ top: top + index * innerHeight * 0.62, behavior });
+  }
   return (
     <section id="work" className="wrap block work-section">
       <Heading label="Selected AI systems">
@@ -162,13 +196,28 @@ function Casebook({ skill, setSkill, category, setCategory, openProject }) {
           Stack: {skill} <X size={15} />
         </button>
       )}
-      <div className="flagships">
+      <div ref={rail} className={shown.length > 1 ? "showcase sequence" : "showcase"}
+        style={{ "--travel": (Math.max(0, shown.length - 1) * 62) + "vh" }}>
+        <div className="showcase-window">
+          <div className="project-index" aria-label="Jump to a project">
+            {shown.map((p, index) => (
+              <button key={p.id} aria-pressed={index === active} onClick={() => jump(index)}>
+                {p.name}
+              </button>
+            ))}
+            <a href="#research">Skip showcase <ArrowDown size={14} /></a>
+          </div>
+          <div className="flagships" ref={track}>
         {shown.map((p) => {
           const Icon = projectIcons[projects.indexOf(p)];
           return (
             <motion.article
               className="flagship"
-              layout="position"
+              onFocusCapture={(event) => {
+                if (event.target.matches(":focus-visible") && getComputedStyle(track.current).display === "flex") {
+                  jump(shown.indexOf(p), "instant");
+                }
+              }}
               key={p.id}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -191,7 +240,7 @@ function Casebook({ skill, setSkill, category, setCategory, openProject }) {
                   </dd>
                 </dl>
                 <small className="metric-context">
-                  {p.values[0][0]} / {p.values[1][0]}
+                  {p.values[0][0]} / {p.values[1][0]}. {p.scope}
                 </small>
                 <div className="tags">
                   {p.stack.slice(0, 4).map((t) => (
@@ -209,6 +258,8 @@ function Casebook({ skill, setSkill, category, setCategory, openProject }) {
             </motion.article>
           );
         })}
+      </div>
+        </div>
       </div>
       {!shown.length && (
         <p>
@@ -1052,10 +1103,10 @@ function App() {
           setCategory={setCategory}
           openProject={openProject}
         />
+        <Research />
         <Archive />
         <Skills selectSkill={selectSkill} />
         <Experience />
-        <Research />
         <Education />
       </main>
       <footer id="contact">
